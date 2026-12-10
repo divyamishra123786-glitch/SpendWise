@@ -142,6 +142,8 @@ h1, h2 { font-family: "Manrope", sans-serif; }
 .panel-heading p { margin: 0; color: var(--muted); font-size: 10px; }
 .panel-heading .icon-button { width: 29px; height: 29px; border: 0; }
 .panel-heading .icon-button svg { width: 16px; }
+.panel-menu-icon { display: grid; width: 29px; height: 29px; place-items: center; color: var(--muted-strong); }
+.panel-menu-icon svg { width: 16px; height: 16px; }
 .donut-content { display: flex; align-items: center; gap: 15px; margin-top: 16px; }
 .chart-wrap { position: relative; min-width: 0; }
 .donut-wrap { width: 47%; max-width: 200px; height: 172px; }

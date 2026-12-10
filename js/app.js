@@ -6,6 +6,9 @@
   var currencySymbols = { INR: "₹", USD: "$", EUR: "€", GBP: "£" };
   var returnFocusElement = null;
   var editingBudgetCategory = "";
+  var escapeHtml = window.SpendWiseUI.escapeHtml;
+  var friendlyDate = window.SpendWiseUI.friendlyDate;
+  var showToast = window.SpendWiseUI.showToast;
 
   function initializeShell() {
     var saved = window.SpendWiseStorage.load();
@@ -72,7 +75,8 @@
       if (event.key === "Escape") {
         if (document.getElementById("confirmModal").classList.contains("open")) closeConfirm();
         else if (document.getElementById("budgetModal").classList.contains("open")) closeBudgetEditor();
-        else closeTransactionForm();
+        else if (document.getElementById("transactionDrawer").classList.contains("open")) closeTransactionForm();
+        else if (document.getElementById("sidebar").classList.contains("open")) closeMobileMenu();
       } else if (event.key === "Tab") {
         var activeDialog = document.querySelector('[role="dialog"].open, [role="alertdialog"].open');
         if (activeDialog) trapFocus(activeDialog, event);
@@ -125,6 +129,17 @@
     });
   }
 
+  function populateCategoryFilter() {
+    var select = document.getElementById("categoryFilter");
+    var names = window.SpendWiseData.categories.Expense.concat(window.SpendWiseData.categories.Income).map(function (item) { return item.name; });
+    Array.from(new Set(names)).sort().forEach(function (name) {
+      var option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      select.appendChild(option);
+    });
+  }
+
   function openTransactionForm() {
     returnFocusElement = document.activeElement;
     document.getElementById("transactionForm").reset();
@@ -134,7 +149,10 @@
     document.getElementById("amountError").textContent = "";
     document.getElementById("dateError").textContent = "";
     document.getElementById("formError").textContent = "";
+    document.getElementById("amountInput").setAttribute("aria-invalid", "false");
+    document.getElementById("dateInput").setAttribute("aria-invalid", "false");
     populateCategories();
+    document.getElementById("transactionDrawer").removeAttribute("inert");
     document.getElementById("transactionDrawer").classList.add("open");
     document.getElementById("drawerBackdrop").classList.add("open");
     document.getElementById("transactionDrawer").setAttribute("aria-hidden", "false");
@@ -148,6 +166,7 @@
     document.getElementById("drawerBackdrop").classList.remove("open");
     document.getElementById("transactionDrawer").setAttribute("aria-hidden", "true");
     document.getElementById("drawerBackdrop").setAttribute("aria-hidden", "true");
+    document.getElementById("transactionDrawer").setAttribute("inert", "");
     if (wasOpen && returnFocusElement && returnFocusElement.isConnected) returnFocusElement.focus();
   }
 
@@ -162,6 +181,8 @@
     validDate = Boolean(validDate && isValidDateInput(dateInput.value));
     amountError.textContent = Number.isFinite(amount) && amount > 0 ? "" : "Enter an amount greater than zero.";
     dateError.textContent = validDate ? "" : "Choose a valid transaction date.";
+    amountInput.setAttribute("aria-invalid", String(!Number.isFinite(amount) || amount <= 0));
+    dateInput.setAttribute("aria-invalid", String(!validDate));
     if (!Number.isFinite(amount) || amount <= 0 || !validDate) return;
 
     var transaction = {
@@ -208,17 +229,6 @@
       list.innerHTML = '<div class="empty-state"><i data-lucide="' + (filtered ? "search-x" : "receipt") + '"></i><strong>' + (filtered ? "No matching transactions" : "No transactions this month") + '</strong><p>' + (filtered ? "Try adjusting your search or filters." : "Add your first transaction to get started.") + '</p></div>';
       if (window.lucide) window.lucide.createIcons();
       return;
-    }
-
-    function populateCategoryFilter() {
-      var select = document.getElementById("categoryFilter");
-      var names = window.SpendWiseData.categories.Expense.concat(window.SpendWiseData.categories.Income).map(function (item) { return item.name; });
-      Array.from(new Set(names)).sort().forEach(function (name) {
-        var option = document.createElement("option");
-        option.value = name;
-        option.textContent = name;
-        select.appendChild(option);
-      });
     }
 
     var grouped = {};
@@ -331,7 +341,7 @@
       }
     });
     var budgetTotal = entries.reduce(function (sum, category) { return sum + state.budgets[category]; }, 0);
-    var spentTotal = entries.reduce(function (sum, category) { return sum + (spentByCategory[category] || 0); }, 0);
+    var spentTotal = Object.keys(spentByCategory).reduce(function (sum, category) { return sum + spentByCategory[category]; }, 0);
     document.getElementById("budgetTotal").textContent = budgetTotal ? formatCurrency(budgetTotal) : "Not set";
     document.getElementById("budgetSpent").textContent = formatCurrency(spentTotal);
     document.getElementById("budgetSubtitle").textContent = budgetTotal ? "Your plan for " + currentMonth.toLocaleDateString("en-IN", { month: "long" }) : "A little plan goes a long way";
@@ -374,6 +384,7 @@
     document.getElementById("budgetAmount").value = category && state.budgets[category] ? String(state.budgets[category]) : "";
     document.getElementById("budgetError").textContent = "";
     document.getElementById("budgetModalTitle").textContent = category ? "Edit category budget" : "Set a category budget";
+    document.getElementById("budgetModal").removeAttribute("inert");
     document.getElementById("budgetModal").classList.add("open");
     document.getElementById("budgetBackdrop").classList.add("open");
     document.getElementById("budgetModal").setAttribute("aria-hidden", "false");
@@ -389,6 +400,7 @@
     document.getElementById("budgetBackdrop").classList.remove("open");
     document.getElementById("budgetModal").setAttribute("aria-hidden", "true");
     document.getElementById("budgetBackdrop").setAttribute("aria-hidden", "true");
+    document.getElementById("budgetModal").setAttribute("inert", "");
     document.getElementById("budgetCategory").disabled = false;
     if (wasOpen && returnFocusElement && returnFocusElement.isConnected) returnFocusElement.focus();
   }
@@ -418,23 +430,6 @@
       var savedSuccessfully = persistState();
       updateDashboard();
       showToast(savedSuccessfully ? "Budget removed" : "Could not save changes to this device.");
-    });
-  }
-
-  function friendlyDate(dateKey) {
-    var target = new Date(dateKey + "T00:00:00");
-    var today = new Date();
-    today.setHours(0, 0, 0, 0);
-    var yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-    if (target.getTime() === today.getTime()) return "Today";
-    if (target.getTime() === yesterday.getTime()) return "Yesterday";
-    return target.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
-  }
-
-  function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, function (character) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
     });
   }
 
@@ -503,46 +498,46 @@
       showToast("There is no sample data to clear.");
       return;
     }
-
-    function exportTransactions() {
-      var columns = ["Date", "Type", "Category", "Amount", "Note"];
-      var rows = state.transactions.slice().sort(function (a, b) { return a.date.localeCompare(b.date); }).map(function (item) {
-        return [item.date, item.type, item.category, item.amount, item.note];
-      });
-      var csv = [columns].concat(rows).map(function (row) {
-        return row.map(csvCell).join(",");
-      }).join("\r\n");
-      var blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
-      var url = URL.createObjectURL(blob);
-      var link = document.createElement("a");
-      link.href = url;
-      link.download = "spendwise-transactions-" + formatDateInput(new Date()) + ".csv";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      showToast(rows.length ? "Your CSV export is ready" : "Exported an empty transaction list");
-    }
-
-    function csvCell(value) {
-      var text = String(value == null ? "" : value);
-      if (/^[\s]*[=+\-@]/.test(text)) text = "'" + text;
-      return '"' + text.replace(/"/g, '""') + '"';
-    }
-
-    function resetAllData() {
-      openConfirm("Reset all data?", "All transactions and category budgets will be permanently removed. This can’t be undone.", "Reset everything", function () {
-        state = { transactions: [], budgets: {} };
-        var savedSuccessfully = persistState();
-        updateDashboard();
-        showToast(savedSuccessfully ? "All data reset" : "Could not save changes to this device.");
-      });
-    }
     openConfirm("Clear sample data?", "Only the example transactions will be removed. Your transactions and budgets will stay.", "Clear samples", function () {
       state.transactions = state.transactions.filter(function (transaction) { return transaction.sample !== true; });
       var savedSuccessfully = persistState();
       updateDashboard();
       showToast(savedSuccessfully ? "Sample transactions cleared" : "Could not save changes to this device.");
+    });
+  }
+
+  function exportTransactions() {
+    var columns = ["Date", "Type", "Category", "Amount", "Note"];
+    var rows = state.transactions.slice().sort(function (a, b) { return a.date.localeCompare(b.date); }).map(function (item) {
+      return [item.date, item.type, item.category, item.amount, item.note];
+    });
+    var csv = [columns].concat(rows).map(function (row) {
+      return row.map(csvCell).join(",");
+    }).join("\r\n");
+    var blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "spendwise-transactions-" + formatDateInput(new Date()) + ".csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showToast(rows.length ? "Your CSV export is ready" : "Exported an empty transaction list");
+  }
+
+  function csvCell(value) {
+    var text = String(value == null ? "" : value);
+    if (/^[\s]*[=+\-@]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+
+  function resetAllData() {
+    openConfirm("Reset all data?", "All transactions and category budgets will be permanently removed. This can’t be undone.", "Reset everything", function () {
+      state = { transactions: [], budgets: {} };
+      var savedSuccessfully = persistState();
+      updateDashboard();
+      showToast(savedSuccessfully ? "All data reset" : "Could not save changes to this device.");
     });
   }
 
@@ -552,6 +547,7 @@
     document.getElementById("confirmTitle").textContent = title;
     document.getElementById("confirmMessage").textContent = message;
     document.getElementById("acceptConfirm").textContent = actionLabel;
+    document.getElementById("confirmModal").removeAttribute("inert");
     document.getElementById("confirmModal").classList.add("open");
     document.getElementById("confirmBackdrop").classList.add("open");
     document.getElementById("confirmModal").setAttribute("aria-hidden", "false");
@@ -565,6 +561,7 @@
     document.getElementById("confirmBackdrop").classList.remove("open");
     document.getElementById("confirmModal").setAttribute("aria-hidden", "true");
     document.getElementById("confirmBackdrop").setAttribute("aria-hidden", "true");
+    document.getElementById("confirmModal").setAttribute("inert", "");
     pendingConfirmAction = null;
     if (wasOpen && returnFocusElement && returnFocusElement.isConnected) returnFocusElement.focus();
   }
@@ -583,14 +580,6 @@
       event.preventDefault();
       first.focus();
     }
-  }
-
-  function showToast(message) {
-    var toast = document.createElement("div");
-    toast.className = "toast";
-    toast.textContent = message;
-    document.getElementById("toastRegion").appendChild(toast);
-    window.setTimeout(function () { toast.remove(); }, 2800);
   }
 
   document.addEventListener("DOMContentLoaded", initializeShell);

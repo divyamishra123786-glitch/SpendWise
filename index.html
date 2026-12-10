@@ -48,7 +48,7 @@
         <div class="topbar-actions">
           <button class="button button-primary" id="openTransaction"><i data-lucide="plus"></i><span>Add transaction</span></button>
           <button class="icon-button" id="themeToggle" aria-label="Switch color theme"><i data-lucide="moon"></i></button>
-          <button class="avatar" aria-label="Profile: Divya Mishra">DM</button>
+          <span class="avatar" role="img" aria-label="Profile: Divya Mishra">DM</span>
         </div>
       </header>
 
@@ -82,7 +82,7 @@
 
       <section class="chart-grid" id="reports" aria-label="Spending insights">
         <article class="panel donut-panel">
-          <div class="panel-heading"><div><h2>Spending by category</h2><p>Where your money went</p></div><button class="icon-button" aria-label="Category chart details"><i data-lucide="ellipsis"></i></button></div>
+          <div class="panel-heading"><div><h2>Spending by category</h2><p>Where your money went</p></div><span class="panel-menu-icon" aria-hidden="true"><i data-lucide="ellipsis"></i></span></div>
           <div class="donut-content"><div class="chart-wrap donut-wrap"><canvas id="categoryChart" role="img" aria-label="Donut chart showing expenses by category"></canvas><div class="donut-center"><small>Total spent</small><strong id="donutTotal">₹0</strong></div></div><div class="category-legend" id="categoryLegend"></div></div>
           <p class="sr-only" id="categoryChartSummary"></p>
         </article>
@@ -124,7 +124,7 @@
   </div>
 
   <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
-  <aside class="transaction-drawer" id="transactionDrawer" aria-labelledby="drawerTitle" aria-hidden="true" role="dialog" aria-modal="true">
+  <aside class="transaction-drawer" id="transactionDrawer" aria-labelledby="drawerTitle" aria-hidden="true" role="dialog" aria-modal="true" inert>
     <div class="drawer-heading"><div><p class="eyebrow">YOUR MONEY, YOUR WAY</p><h2 id="drawerTitle">Add transaction</h2></div><button class="icon-button" id="closeDrawer" aria-label="Close transaction form"><i data-lucide="x"></i></button></div>
     <form id="transactionForm" novalidate>
       <input type="hidden" id="transactionId">
@@ -139,7 +139,7 @@
   </aside>
 
   <div class="modal-backdrop" id="budgetBackdrop" aria-hidden="true"></div>
-  <section class="confirm-modal budget-modal" id="budgetModal" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle" aria-hidden="true">
+  <section class="confirm-modal budget-modal" id="budgetModal" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle" aria-hidden="true" inert>
     <span class="confirm-icon budget-modal-icon"><i data-lucide="chart-no-axes-column-increasing"></i></span>
     <h2 id="budgetModalTitle">Set a category budget</h2>
     <p>Choose an expense category and a monthly limit that feels right.</p>
@@ -152,7 +152,7 @@
   </section>
 
   <div class="modal-backdrop" id="confirmBackdrop" aria-hidden="true"></div>
-  <section class="confirm-modal" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage" aria-hidden="true">
+  <section class="confirm-modal" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage" aria-hidden="true" inert>
     <span class="confirm-icon"><i data-lucide="circle-alert"></i></span><h2 id="confirmTitle">Are you sure?</h2><p id="confirmMessage"></p><div class="modal-actions"><button class="button button-quiet" id="cancelConfirm">Cancel</button><button class="button button-danger" id="acceptConfirm">Confirm</button></div>
   </section>
 
