@@ -12,7 +12,93 @@
         link.classList.add("active");
       });
     });
+    document.getElementById("dateInput").value = formatDateInput(new Date());
+    populateCategories();
+    document.querySelectorAll('input[name="type"]').forEach(function (input) {
+      input.addEventListener("change", populateCategories);
+    });
+    document.getElementById("openTransaction").addEventListener("click", openTransactionForm);
+    document.getElementById("closeDrawer").addEventListener("click", closeTransactionForm);
+    document.getElementById("cancelDrawer").addEventListener("click", closeTransactionForm);
+    document.getElementById("drawerBackdrop").addEventListener("click", closeTransactionForm);
+    document.getElementById("transactionForm").addEventListener("submit", saveTransaction);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeTransactionForm();
+    });
     if (window.lucide) window.lucide.createIcons();
+  }
+
+  function formatDateInput(date) {
+    return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+  }
+
+  function populateCategories() {
+    var type = document.querySelector('input[name="type"]:checked').value;
+    var select = document.getElementById("categoryInput");
+    select.innerHTML = "";
+    window.SpendWiseData.categories[type].forEach(function (category) {
+      var option = document.createElement("option");
+      option.value = category.name;
+      option.textContent = category.name;
+      select.appendChild(option);
+    });
+  }
+
+  function openTransactionForm() {
+    document.getElementById("transactionForm").reset();
+    document.getElementById("transactionId").value = "";
+    document.getElementById("drawerTitle").textContent = "Add transaction";
+    document.getElementById("dateInput").value = formatDateInput(new Date());
+    document.getElementById("amountError").textContent = "";
+    document.getElementById("dateError").textContent = "";
+    document.getElementById("formError").textContent = "";
+    populateCategories();
+    document.getElementById("transactionDrawer").classList.add("open");
+    document.getElementById("drawerBackdrop").classList.add("open");
+    document.getElementById("transactionDrawer").setAttribute("aria-hidden", "false");
+    document.getElementById("drawerBackdrop").setAttribute("aria-hidden", "false");
+    window.setTimeout(function () { document.getElementById("amountInput").focus(); }, 120);
+  }
+
+  function closeTransactionForm() {
+    document.getElementById("transactionDrawer").classList.remove("open");
+    document.getElementById("drawerBackdrop").classList.remove("open");
+    document.getElementById("transactionDrawer").setAttribute("aria-hidden", "true");
+    document.getElementById("drawerBackdrop").setAttribute("aria-hidden", "true");
+  }
+
+  function saveTransaction(event) {
+    event.preventDefault();
+    var amountInput = document.getElementById("amountInput");
+    var dateInput = document.getElementById("dateInput");
+    var amount = Number(amountInput.value);
+    var amountError = document.getElementById("amountError");
+    var dateError = document.getElementById("dateError");
+    var validDate = dateInput.value && !Number.isNaN(new Date(dateInput.value + "T00:00:00").getTime());
+    amountError.textContent = Number.isFinite(amount) && amount > 0 ? "" : "Enter an amount greater than zero.";
+    dateError.textContent = validDate ? "" : "Choose a valid transaction date.";
+    if (!Number.isFinite(amount) || amount <= 0 || !validDate) return;
+
+    state.transactions.push({
+      id: String(Date.now()),
+      type: document.querySelector('input[name="type"]:checked').value,
+      amount: amount,
+      category: document.getElementById("categoryInput").value,
+      date: dateInput.value,
+      note: document.getElementById("noteInput").value.trim()
+    });
+    closeTransactionForm();
+    document.getElementById("transactionForm").reset();
+    document.getElementById("dateInput").value = formatDateInput(new Date());
+    showToast("Transaction added");
+  }
+
+  function showToast(message) {
+    var toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = message;
+    document.getElementById("toastRegion").appendChild(toast);
+    window.setTimeout(function () { toast.remove(); }, 2800);
   }
 
   document.addEventListener("DOMContentLoaded", initializeShell);
