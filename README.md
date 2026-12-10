@@ -1,24 +1,25 @@
 # SpendWise
 
-A calm, responsive personal finance dashboard for tracking income, spending, and monthly budgets.
+A dark-first neon-ledger dashboard for tracking income, spending, and monthly budgets.
 
 ## Features
 
-- Add, edit, and delete income and expense transactions, grouped by date.
+- Add, edit, and delete income and expense transactions in an accessible centered modal.
 - Review monthly balance, income, expenses, and savings rate with month-over-month changes.
-- Explore spending categories, six-month cash flow, and daily spending charts.
+- Explore spending categories, six-month cash flow, and daily spending charts in a bento dashboard.
 - Search transactions, filter by type and category, and sort by date or amount.
-- Set category budgets with at-a-glance progress and overspending indicators.
+- Set category budgets with glowing progress bars and 80% / 100% warning states.
 - Export transactions as CSV, clear sample transactions, or reset local data.
-- Choose INR, USD, EUR, or GBP; switch between light and dark themes.
+- Choose INR, USD, EUR, or GBP; switch between neon-dark and cream-light themes.
 - Start with realistic sample data and keep preferences and transactions in local storage.
+- Use the glass top navigation on desktop and fixed bottom navigation on mobile.
 - Use the responsive interface with keyboard-accessible dialogs and reduced-motion support.
 
 ## Tech stack
 
 - HTML, CSS, and vanilla JavaScript (classic scripts; no build step or framework)
 - Chart.js for charts
-- Lucide icons and DM Sans / Manrope fonts via CDN
+- Lucide icons and Space Grotesk, Inter, and JetBrains Mono fonts via CDN
 - Browser `localStorage` for data and preferences
 
 ## Folder structure
