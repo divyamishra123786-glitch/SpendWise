@@ -2,6 +2,7 @@
   "use strict";
   var currentMonth = new Date();
   var state = { transactions: [], budgets: {} };
+  var editingBudgetCategory = "";
 
   function initializeShell() {
     document.getElementById("footerYear").textContent = String(new Date().getFullYear());
@@ -31,6 +32,12 @@
     });
     document.getElementById("previousMonth").addEventListener("click", function () { shiftMonth(-1); });
     document.getElementById("nextMonth").addEventListener("click", function () { shiftMonth(1); });
+    document.getElementById("addBudget").addEventListener("click", function () { openBudgetEditor(""); });
+    document.getElementById("manageBudgets").addEventListener("click", function () { openBudgetEditor(""); });
+    document.getElementById("budgetList").addEventListener("click", handleBudgetAction);
+    document.getElementById("budgetForm").addEventListener("submit", saveBudget);
+    document.getElementById("cancelBudget").addEventListener("click", closeBudgetEditor);
+    document.getElementById("budgetBackdrop").addEventListener("click", closeBudgetEditor);
     ["searchInput", "typeFilter", "categoryFilter", "sortFilter"].forEach(function (id) {
       document.getElementById(id).addEventListener(id === "searchInput" ? "input" : "change", renderTransactions);
     });
@@ -41,6 +48,7 @@
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
         if (document.getElementById("confirmModal").classList.contains("open")) closeConfirm();
+        else if (document.getElementById("budgetModal").classList.contains("open")) closeBudgetEditor();
         else closeTransactionForm();
       }
     });
@@ -186,6 +194,7 @@
     window.SpendWiseCharts.renderCategoryChart(state.transactions, currentMonth, formatCurrency);
     window.SpendWiseCharts.renderCashflowChart(state.transactions, currentMonth, formatCurrency);
     window.SpendWiseCharts.renderDailyChart(state.transactions, currentMonth, formatCurrency);
+    renderBudgets();
   }
 
   function monthKey(date) {
@@ -253,6 +262,99 @@
     element.textContent = (difference > 0 ? "↑ " : difference < 0 ? "↓ " : "") + change;
     var isPositive = reverse ? difference <= 0 : difference >= 0;
     element.className = "change-pill " + (isPositive ? "positive" : "negative");
+  }
+
+  function renderBudgets() {
+    var entries = Object.keys(state.budgets).filter(function (name) { return Number.isFinite(state.budgets[name]) && state.budgets[name] > 0; });
+    var spentByCategory = {};
+    state.transactions.forEach(function (transaction) {
+      if (transaction.type === "Expense" && transaction.date.slice(0, 7) === monthKey(currentMonth)) {
+        spentByCategory[transaction.category] = (spentByCategory[transaction.category] || 0) + transaction.amount;
+      }
+    });
+    var budgetTotal = entries.reduce(function (sum, category) { return sum + state.budgets[category]; }, 0);
+    var spentTotal = entries.reduce(function (sum, category) { return sum + (spentByCategory[category] || 0); }, 0);
+    document.getElementById("budgetTotal").textContent = budgetTotal ? formatCurrency(budgetTotal) : "Not set";
+    document.getElementById("budgetSpent").textContent = formatCurrency(spentTotal);
+    document.getElementById("budgetSubtitle").textContent = budgetTotal ? "Your plan for " + currentMonth.toLocaleDateString("en-IN", { month: "long" }) : "A little plan goes a long way";
+    setProgress(document.getElementById("overallProgress").parentElement, document.getElementById("overallProgress"), budgetTotal ? spentTotal / budgetTotal : 0);
+    var list = document.getElementById("budgetList");
+    if (!entries.length) {
+      list.innerHTML = '<div class="empty-state budget-empty"><i data-lucide="target"></i><strong>No budgets yet</strong><p>Set a limit for a category to start tracking.</p></div>';
+      if (window.lucide) window.lucide.createIcons();
+      return;
+    }
+    list.innerHTML = entries.sort(function (a, b) { return a.localeCompare(b); }).map(function (categoryName) {
+      var category = window.SpendWiseData.getCategory("Expense", categoryName);
+      var spent = spentByCategory[categoryName] || 0;
+      var limit = state.budgets[categoryName];
+      var ratio = spent / limit;
+      var statusClass = ratio >= 1 ? "over-budget" : ratio >= .8 ? "warning" : "";
+      return '<div class="budget-item"><div class="budget-item-head"><span class="budget-item-title"><i style="background:' + category.color + '"></i>' + escapeHtml(categoryName) + '</span><span class="budget-item-value">' + formatCurrency(spent) + ' <span class="budget-muted">/ ' + formatCurrency(limit) + '</span></span></div><div class="progress-track ' + statusClass + '"><span style="width:' + Math.min(ratio * 100, 100) + '%"></span></div><div class="budget-item-foot"><span>' + (ratio >= 1 ? "Budget reached" : formatCurrency(Math.max(limit - spent, 0)) + " left") + '</span><span class="budget-row-actions"><button type="button" data-action="edit-budget" data-category="' + escapeHtml(categoryName) + '" aria-label="Edit ' + escapeHtml(categoryName) + ' budget"><i data-lucide="pencil"></i></button><button type="button" data-action="remove-budget" data-category="' + escapeHtml(categoryName) + '" aria-label="Remove ' + escapeHtml(categoryName) + ' budget"><i data-lucide="trash-2"></i></button></span></div></div>';
+    }).join("");
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  function setProgress(track, bar, ratio) {
+    track.classList.toggle("warning", ratio >= .8 && ratio < 1);
+    track.classList.toggle("over-budget", ratio >= 1);
+    bar.style.width = Math.min(ratio * 100, 100) + "%";
+  }
+
+  function openBudgetEditor(category) {
+    editingBudgetCategory = category;
+    var select = document.getElementById("budgetCategory");
+    select.innerHTML = "";
+    window.SpendWiseData.categories.Expense.forEach(function (item) {
+      var option = document.createElement("option");
+      option.value = item.name;
+      option.textContent = item.name;
+      select.appendChild(option);
+    });
+    if (category) select.value = category;
+    document.getElementById("budgetAmount").value = category && state.budgets[category] ? String(state.budgets[category]) : "";
+    document.getElementById("budgetError").textContent = "";
+    document.getElementById("budgetModalTitle").textContent = category ? "Edit category budget" : "Set a category budget";
+    document.getElementById("budgetModal").classList.add("open");
+    document.getElementById("budgetBackdrop").classList.add("open");
+    document.getElementById("budgetModal").setAttribute("aria-hidden", "false");
+    document.getElementById("budgetBackdrop").setAttribute("aria-hidden", "false");
+    if (category) select.disabled = true;
+    else select.disabled = false;
+  }
+
+  function closeBudgetEditor() {
+    document.getElementById("budgetModal").classList.remove("open");
+    document.getElementById("budgetBackdrop").classList.remove("open");
+    document.getElementById("budgetModal").setAttribute("aria-hidden", "true");
+    document.getElementById("budgetBackdrop").setAttribute("aria-hidden", "true");
+    document.getElementById("budgetCategory").disabled = false;
+  }
+
+  function saveBudget(event) {
+    event.preventDefault();
+    var amount = Number(document.getElementById("budgetAmount").value);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      document.getElementById("budgetError").textContent = "Enter a budget greater than zero.";
+      return;
+    }
+    var category = editingBudgetCategory || document.getElementById("budgetCategory").value;
+    state.budgets[category] = amount;
+    closeBudgetEditor();
+    updateDashboard();
+    showToast(category + " budget saved");
+  }
+
+  function handleBudgetAction(event) {
+    var button = event.target.closest("button[data-action]");
+    if (!button) return;
+    var category = button.dataset.category;
+    if (button.dataset.action === "edit-budget") openBudgetEditor(category);
+    else openConfirm("Remove " + category + " budget?", "This category budget will be removed.", "Remove", function () {
+      delete state.budgets[category];
+      updateDashboard();
+      showToast("Budget removed");
+    });
   }
 
   function friendlyDate(dateKey) {

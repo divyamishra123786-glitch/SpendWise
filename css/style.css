@@ -170,6 +170,9 @@ h1, h2 { font-family: "Manrope", sans-serif; }
 .budget-item-title { display: flex; align-items: center; gap: 6px; color: var(--muted-strong); font-weight: 600; }
 .budget-item-title i { width: 8px; height: 8px; border-radius: 50%; }
 .budget-item-value { color: var(--text); font-weight: 700; white-space: nowrap; }
+.budget-muted { color: var(--muted); font-weight: 500; }
+.budget-item-foot { display: flex; align-items: center; justify-content: space-between; min-height: 22px; color: var(--muted); font-size: 9px; }
+.budget-empty { min-height: 115px; }
 .budget-add { width: 100%; min-height: 35px; margin-top: 19px; font-size: 10px; }
 .reset-button { display: flex; margin: 12px auto 0; color: #9299a8; font-size: 9px; }
 .app-footer { display: flex; justify-content: space-between; margin: 24px 0 18px; color: #9aa2b0; font-size: 9px; }
@@ -208,6 +211,17 @@ h1, h2 { font-family: "Manrope", sans-serif; }
 .drawer-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--border); }
 .confirm-modal { position: fixed; z-index: 51; top: 50%; left: 50%; width: min(400px, calc(100% - 32px)); padding: 25px; border: 1px solid var(--border); border-radius: 17px; background: var(--card); box-shadow: 0 20px 60px #0f172a2b; opacity: 0; pointer-events: none; transform: translate(-50%, -47%) scale(.97); transition: opacity .2s, transform .2s; }
 .confirm-modal.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+.budget-modal { z-index: 51; }
+.budget-modal-icon { color: var(--primary); background: var(--primary-soft); }
+.budget-form { display: grid; margin-top: 20px; }
+.budget-form select { height: 42px; margin-bottom: 15px; padding: 0 11px; color: var(--text); border: 1px solid var(--border); border-radius: 9px; background: var(--card); }
+.budget-form .amount-input { margin-bottom: 7px; }
+.budget-form .field-error { min-height: 15px; margin: 0; }
+.budget-form .modal-actions { margin-top: 9px; }
+.budget-row-actions { display: flex; gap: 2px; }
+.budget-row-actions button { display: grid; width: 23px; height: 23px; place-items: center; padding: 0; color: #9aa2b2; border: 0; border-radius: 6px; background: transparent; }
+.budget-row-actions button:hover { color: var(--primary); background: var(--primary-soft); }
+.budget-row-actions svg { width: 12px; height: 12px; }
 .confirm-icon { display: grid; width: 39px; height: 39px; place-items: center; color: var(--red); border-radius: 12px; background: var(--red-soft); }
 .confirm-icon svg { width: 19px; }
 .confirm-modal h2 { margin: 17px 0 6px; font-size: 18px; }
