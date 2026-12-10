@@ -46,6 +46,13 @@ body[data-theme="light"] {
 html { scroll-behavior: smooth; scroll-padding-top: 100px; }
 body { min-width: 320px; margin: 0; color: var(--text); background: radial-gradient(ellipse at 9% -8%, rgba(139, 92, 246, .14), transparent 34%), radial-gradient(ellipse at 92% 10%, rgba(34, 211, 238, .09), transparent 28%), var(--page); font: 14px/1.5 var(--font-body); }
 body[data-theme="light"] { background: radial-gradient(ellipse at 5% 0%, rgba(20, 83, 45, .08), transparent 32%), var(--page); }
+body[data-theme="light"] .balance-card { border-color: rgba(20, 83, 45, .2); background: radial-gradient(ellipse at 88% 8%, rgba(34, 211, 238, .23), transparent 38%), radial-gradient(ellipse at 8% 100%, rgba(198, 255, 61, .24), transparent 47%), linear-gradient(130deg, #14532d, #1d6840 72%, #153e30); }
+body[data-theme="light"] .balance-card::after { border-color: rgba(255, 255, 255, .16); box-shadow: 0 0 0 20px rgba(255, 255, 255, .06), 0 0 0 42px rgba(255, 255, 255, .035); }
+body[data-theme="light"] .summary-card:hover, body[data-theme="light"] .summary-card:focus-within { box-shadow: 0 14px 36px rgba(20, 83, 45, .12); }
+body[data-theme="light"] .panel:hover, body[data-theme="light"] .panel:focus-within { box-shadow: 0 14px 36px rgba(20, 83, 45, .1); }
+body[data-theme="light"] .progress-track span { box-shadow: 0 0 10px rgba(8, 145, 178, .36); }
+body[data-theme="light"] .progress-track.warning span { box-shadow: 0 0 10px rgba(183, 121, 18, .34); }
+body[data-theme="light"] .progress-track.over-budget span { box-shadow: 0 0 10px rgba(216, 79, 104, .34); }
 button, input, select { font: inherit; }
 button, select { cursor: pointer; }
 button { color: inherit; }
