@@ -268,6 +268,7 @@ h1, h2 { font-family: var(--font-display); }
 }
 @media (max-width: 900px) {
   .app-shell { padding-bottom: 92px; }
+  .topbar { backdrop-filter: none; }
   .primary-nav { position: fixed; bottom: 12px; left: 50%; z-index: 60; width: min(460px, calc(100vw - 24px)); transform: translateX(-50%); box-shadow: var(--shadow); backdrop-filter: blur(18px); }
   .topbar { grid-template-columns: minmax(0, 1fr) auto auto; }
   .topbar .brand { grid-column: 1; }
