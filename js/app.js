@@ -56,6 +56,8 @@
       document.getElementById("transactions").scrollIntoView({ behavior: "smooth", block: "start" });
     });
     document.getElementById("clearSamples").addEventListener("click", clearSampleData);
+    document.getElementById("exportCsv").addEventListener("click", exportTransactions);
+    document.getElementById("resetData").addEventListener("click", resetAllData);
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
         if (document.getElementById("confirmModal").classList.contains("open")) closeConfirm();
@@ -441,6 +443,41 @@
     if (!state.transactions.some(function (transaction) { return transaction.sample === true; })) {
       showToast("There is no sample data to clear.");
       return;
+    }
+
+    function exportTransactions() {
+      var columns = ["Date", "Type", "Category", "Amount", "Note"];
+      var rows = state.transactions.slice().sort(function (a, b) { return a.date.localeCompare(b.date); }).map(function (item) {
+        return [item.date, item.type, item.category, item.amount, item.note];
+      });
+      var csv = [columns].concat(rows).map(function (row) {
+        return row.map(csvCell).join(",");
+      }).join("\r\n");
+      var blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = "spendwise-transactions-" + formatDateInput(new Date()) + ".csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast(rows.length ? "Your CSV export is ready" : "Exported an empty transaction list");
+    }
+
+    function csvCell(value) {
+      var text = String(value == null ? "" : value);
+      if (/^[\s]*[=+\-@]/.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
+
+    function resetAllData() {
+      openConfirm("Reset all data?", "All transactions and category budgets will be permanently removed. This can’t be undone.", "Reset everything", function () {
+        state = { transactions: [], budgets: {} };
+        var savedSuccessfully = persistState();
+        updateDashboard();
+        showToast(savedSuccessfully ? "All data reset" : "Could not save changes to this device.");
+      });
     }
     openConfirm("Clear sample data?", "Only the example transactions will be removed. Your transactions and budgets will stay.", "Clear samples", function () {
       state.transactions = state.transactions.filter(function (transaction) { return transaction.sample !== true; });
