@@ -25,6 +25,7 @@
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape") closeTransactionForm();
     });
+    renderTransactions();
     if (window.lucide) window.lucide.createIcons();
   }
 
@@ -90,7 +91,60 @@
     closeTransactionForm();
     document.getElementById("transactionForm").reset();
     document.getElementById("dateInput").value = formatDateInput(new Date());
+    renderTransactions();
     showToast("Transaction added");
+  }
+
+  function renderTransactions() {
+    var list = document.getElementById("transactionList");
+    var monthItems = state.transactions.filter(function (transaction) {
+      var date = new Date(transaction.date + "T00:00:00");
+      return date.getFullYear() === currentMonth.getFullYear() && date.getMonth() === currentMonth.getMonth();
+    }).sort(function (a, b) { return b.date.localeCompare(a.date); });
+    if (!monthItems.length) {
+      list.innerHTML = '<div class="empty-state"><i data-lucide="receipt"></i><strong>No transactions this month</strong><p>Add your first transaction to get started.</p></div>';
+      if (window.lucide) window.lucide.createIcons();
+      return;
+    }
+
+    var grouped = {};
+    monthItems.forEach(function (transaction) {
+      if (!grouped[transaction.date]) grouped[transaction.date] = [];
+      grouped[transaction.date].push(transaction);
+    });
+    list.innerHTML = Object.keys(grouped).map(function (dateKey) {
+      var label = friendlyDate(dateKey);
+      var rows = grouped[dateKey].map(function (transaction) {
+        var category = window.SpendWiseData.getCategory(transaction.type, transaction.category);
+        var note = escapeHtml(transaction.note || transaction.category);
+        var dateText = new Date(transaction.date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+        var sign = transaction.type === "Income" ? "+" : "−";
+        return '<div class="transaction-row"><span class="category-icon" style="color:' + category.color + ';background:' + category.soft + '"><i data-lucide="' + category.icon + '"></i></span><span class="transaction-info"><strong>' + note + '</strong><small>' + escapeHtml(transaction.category) + ' · ' + dateText + '</small></span><span class="transaction-amount ' + (transaction.type === "Income" ? "amount-income" : "amount-expense") + '">' + sign + formatCurrency(transaction.amount) + '</span></div>';
+      }).join("");
+      return '<div class="date-group"><p class="date-group-label">' + label + '</p>' + rows + '</div>';
+    }).join("");
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  function friendlyDate(dateKey) {
+    var target = new Date(dateKey + "T00:00:00");
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    if (target.getTime() === today.getTime()) return "Today";
+    if (target.getTime() === yesterday.getTime()) return "Yesterday";
+    return target.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (character) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+    });
+  }
+
+  function formatCurrency(amount) {
+    return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(amount);
   }
 
   function showToast(message) {
