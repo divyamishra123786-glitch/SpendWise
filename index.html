@@ -128,9 +128,9 @@
     <form id="transactionForm" novalidate>
       <input type="hidden" id="transactionId">
       <fieldset class="type-toggle"><legend>Transaction type</legend><label><input type="radio" name="type" value="Expense" checked><span><i data-lucide="arrow-up-right"></i> Expense</span></label><label><input type="radio" name="type" value="Income"><span><i data-lucide="arrow-down-left"></i> Income</span></label></fieldset>
-      <label class="field-label" for="amountInput">Amount</label><div class="amount-input"><span id="amountCurrency">₹</span><input id="amountInput" type="number" min="0.01" step="0.01" placeholder="0.00" required inputmode="decimal"></div><p class="field-error" id="amountError"></p>
+      <label class="field-label" for="amountInput">Amount</label><div class="amount-input"><span id="amountCurrency">₹</span><input id="amountInput" type="number" min="0.01" step="0.01" placeholder="0.00" required inputmode="decimal" aria-describedby="amountError"></div><p class="field-error" id="amountError"></p>
       <label class="field-label" for="categoryInput">Category</label><select id="categoryInput" required></select>
-      <label class="field-label" for="dateInput">Date</label><input id="dateInput" type="date" required><p class="field-error" id="dateError"></p>
+      <label class="field-label" for="dateInput">Date</label><input id="dateInput" type="date" required aria-describedby="dateError"><p class="field-error" id="dateError"></p>
       <label class="field-label" for="noteInput">Note <span class="optional">Optional</span></label><input id="noteInput" type="text" maxlength="80" placeholder="What was this for?">
       <div class="form-error" id="formError" role="alert"></div>
       <div class="drawer-actions"><button type="button" class="button button-quiet" id="cancelDrawer">Cancel</button><button type="submit" class="button button-primary" id="saveTransaction">Save transaction</button></div>

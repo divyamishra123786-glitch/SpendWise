@@ -4,6 +4,7 @@
   var state = { transactions: [], budgets: {} };
   var settings = { theme: "light", currency: "INR" };
   var currencySymbols = { INR: "₹", USD: "$", EUR: "€", GBP: "£" };
+  var returnFocusElement = null;
   var editingBudgetCategory = "";
 
   function initializeShell() {
@@ -69,6 +70,9 @@
         if (document.getElementById("confirmModal").classList.contains("open")) closeConfirm();
         else if (document.getElementById("budgetModal").classList.contains("open")) closeBudgetEditor();
         else closeTransactionForm();
+      } else if (event.key === "Tab") {
+        var activeDialog = document.querySelector('[role="dialog"].open, [role="alertdialog"].open');
+        if (activeDialog) trapFocus(activeDialog, event);
       }
     });
     updateDashboard();
@@ -105,6 +109,7 @@
   }
 
   function openTransactionForm() {
+    returnFocusElement = document.activeElement;
     document.getElementById("transactionForm").reset();
     document.getElementById("transactionId").value = "";
     document.getElementById("drawerTitle").textContent = "Add transaction";
@@ -121,10 +126,12 @@
   }
 
   function closeTransactionForm() {
+    var wasOpen = document.getElementById("transactionDrawer").classList.contains("open");
     document.getElementById("transactionDrawer").classList.remove("open");
     document.getElementById("drawerBackdrop").classList.remove("open");
     document.getElementById("transactionDrawer").setAttribute("aria-hidden", "true");
     document.getElementById("drawerBackdrop").setAttribute("aria-hidden", "true");
+    if (wasOpen && returnFocusElement && returnFocusElement.isConnected) returnFocusElement.focus();
   }
 
   function saveTransaction(event) {
@@ -336,6 +343,7 @@
   }
 
   function openBudgetEditor(category) {
+    returnFocusElement = document.activeElement;
     editingBudgetCategory = category;
     var select = document.getElementById("budgetCategory");
     select.innerHTML = "";
@@ -355,14 +363,17 @@
     document.getElementById("budgetBackdrop").setAttribute("aria-hidden", "false");
     if (category) select.disabled = true;
     else select.disabled = false;
+    document.getElementById("budgetAmount").focus();
   }
 
   function closeBudgetEditor() {
+    var wasOpen = document.getElementById("budgetModal").classList.contains("open");
     document.getElementById("budgetModal").classList.remove("open");
     document.getElementById("budgetBackdrop").classList.remove("open");
     document.getElementById("budgetModal").setAttribute("aria-hidden", "true");
     document.getElementById("budgetBackdrop").setAttribute("aria-hidden", "true");
     document.getElementById("budgetCategory").disabled = false;
+    if (wasOpen && returnFocusElement && returnFocusElement.isConnected) returnFocusElement.focus();
   }
 
   function saveBudget(event) {
@@ -519,6 +530,7 @@
   }
 
   function openConfirm(title, message, actionLabel, action) {
+    returnFocusElement = document.activeElement;
     pendingConfirmAction = action;
     document.getElementById("confirmTitle").textContent = title;
     document.getElementById("confirmMessage").textContent = message;
@@ -527,14 +539,33 @@
     document.getElementById("confirmBackdrop").classList.add("open");
     document.getElementById("confirmModal").setAttribute("aria-hidden", "false");
     document.getElementById("confirmBackdrop").setAttribute("aria-hidden", "false");
+    document.getElementById("cancelConfirm").focus();
   }
 
   function closeConfirm() {
+    var wasOpen = document.getElementById("confirmModal").classList.contains("open");
     document.getElementById("confirmModal").classList.remove("open");
     document.getElementById("confirmBackdrop").classList.remove("open");
     document.getElementById("confirmModal").setAttribute("aria-hidden", "true");
     document.getElementById("confirmBackdrop").setAttribute("aria-hidden", "true");
     pendingConfirmAction = null;
+    if (wasOpen && returnFocusElement && returnFocusElement.isConnected) returnFocusElement.focus();
+  }
+
+  function trapFocus(container, event) {
+    var focusable = Array.prototype.slice.call(container.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')).filter(function (element) {
+      return element.getAttribute("aria-hidden") !== "true" && element.offsetParent !== null;
+    });
+    if (!focusable.length) return;
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   function showToast(message) {
