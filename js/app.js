@@ -31,6 +31,13 @@
     });
     document.getElementById("previousMonth").addEventListener("click", function () { shiftMonth(-1); });
     document.getElementById("nextMonth").addEventListener("click", function () { shiftMonth(1); });
+    ["searchInput", "typeFilter", "categoryFilter", "sortFilter"].forEach(function (id) {
+      document.getElementById(id).addEventListener(id === "searchInput" ? "input" : "change", renderTransactions);
+    });
+    populateCategoryFilter();
+    document.getElementById("viewAllTransactions").addEventListener("click", function () {
+      document.getElementById("transactions").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
         if (document.getElementById("confirmModal").classList.contains("open")) closeConfirm();
@@ -115,11 +122,37 @@
     var monthItems = state.transactions.filter(function (transaction) {
       var date = new Date(transaction.date + "T00:00:00");
       return date.getFullYear() === currentMonth.getFullYear() && date.getMonth() === currentMonth.getMonth();
-    }).sort(function (a, b) { return b.date.localeCompare(a.date); });
+    });
+    var query = document.getElementById("searchInput").value.trim().toLocaleLowerCase();
+    var type = document.getElementById("typeFilter").value;
+    var category = document.getElementById("categoryFilter").value;
+    var sort = document.getElementById("sortFilter").value;
+    monthItems = monthItems.filter(function (transaction) {
+      var matchesQuery = !query || transaction.note.toLocaleLowerCase().includes(query) || transaction.category.toLocaleLowerCase().includes(query);
+      return matchesQuery && (type === "all" || transaction.type === type) && (category === "all" || transaction.category === category);
+    });
+    monthItems.sort(function (a, b) {
+      if (sort === "date-asc") return a.date.localeCompare(b.date) || a.id.localeCompare(b.id);
+      if (sort === "amount-desc") return b.amount - a.amount || b.date.localeCompare(a.date);
+      if (sort === "amount-asc") return a.amount - b.amount || b.date.localeCompare(a.date);
+      return b.date.localeCompare(a.date) || b.id.localeCompare(a.id);
+    });
     if (!monthItems.length) {
-      list.innerHTML = '<div class="empty-state"><i data-lucide="receipt"></i><strong>No transactions this month</strong><p>Add your first transaction to get started.</p></div>';
+      var filtered = query || type !== "all" || category !== "all";
+      list.innerHTML = '<div class="empty-state"><i data-lucide="' + (filtered ? "search-x" : "receipt") + '"></i><strong>' + (filtered ? "No matching transactions" : "No transactions this month") + '</strong><p>' + (filtered ? "Try adjusting your search or filters." : "Add your first transaction to get started.") + '</p></div>';
       if (window.lucide) window.lucide.createIcons();
       return;
+    }
+
+    function populateCategoryFilter() {
+      var select = document.getElementById("categoryFilter");
+      var names = window.SpendWiseData.categories.Expense.concat(window.SpendWiseData.categories.Income).map(function (item) { return item.name; });
+      Array.from(new Set(names)).sort().forEach(function (name) {
+        var option = document.createElement("option");
+        option.value = name;
+        option.textContent = name;
+        select.appendChild(option);
+      });
     }
 
     var grouped = {};
