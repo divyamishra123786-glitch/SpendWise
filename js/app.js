@@ -29,13 +29,15 @@
       if (typeof pendingConfirmAction === "function") pendingConfirmAction();
       closeConfirm();
     });
+    document.getElementById("previousMonth").addEventListener("click", function () { shiftMonth(-1); });
+    document.getElementById("nextMonth").addEventListener("click", function () { shiftMonth(1); });
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
         if (document.getElementById("confirmModal").classList.contains("open")) closeConfirm();
         else closeTransactionForm();
       }
     });
-    renderTransactions();
+    updateDashboard();
     if (window.lucide) window.lucide.createIcons();
   }
 
@@ -104,7 +106,7 @@
     closeTransactionForm();
     document.getElementById("transactionForm").reset();
     document.getElementById("dateInput").value = formatDateInput(new Date());
-    renderTransactions();
+    updateDashboard();
     showToast(existingIndex >= 0 ? "Transaction updated" : "Transaction added");
   }
 
@@ -137,6 +139,84 @@
       return '<div class="date-group"><p class="date-group-label">' + label + '</p>' + rows + '</div>';
     }).join("");
     if (window.lucide) window.lucide.createIcons();
+  }
+
+  function shiftMonth(offset) {
+    currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + offset, 1);
+    updateDashboard();
+  }
+
+  function updateDashboard() {
+    document.getElementById("monthLabel").textContent = currentMonth.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+    renderSummary();
+    renderTransactions();
+  }
+
+  function monthKey(date) {
+    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
+  }
+
+  function monthlyTotals(date) {
+    var key = monthKey(date);
+    return state.transactions.reduce(function (totals, transaction) {
+      if (transaction.date.slice(0, 7) === key) totals[transaction.type] += transaction.amount;
+      return totals;
+    }, { Income: 0, Expense: 0 });
+  }
+
+  function renderSummary() {
+    var selected = monthlyTotals(currentMonth);
+    var previous = monthlyTotals(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1));
+    var selectedKey = monthKey(currentMonth);
+    var balance = state.transactions.reduce(function (total, transaction) {
+      if (transaction.date.slice(0, 7) <= selectedKey) return total + (transaction.type === "Income" ? transaction.amount : -transaction.amount);
+      return total;
+    }, 0);
+    var savings = selected.Income > 0 ? ((selected.Income - selected.Expense) / selected.Income) * 100 : 0;
+    var previousSavings = previous.Income > 0 ? ((previous.Income - previous.Expense) / previous.Income) * 100 : 0;
+    countUp(document.getElementById("balanceAmount"), balance, true);
+    countUp(document.getElementById("incomeAmount"), selected.Income, true);
+    countUp(document.getElementById("expenseAmount"), selected.Expense, true);
+    countUp(document.getElementById("savingsAmount"), savings, false, "%");
+    var previousKey = monthKey(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1));
+    var previousBalance = state.transactions.reduce(function (total, transaction) {
+      if (transaction.date.slice(0, 7) <= previousKey) return total + (transaction.type === "Income" ? transaction.amount : -transaction.amount);
+      return total;
+    }, 0);
+    setChange("balanceChange", balance, previousBalance, false);
+    setChange("incomeChange", selected.Income, previous.Income, false);
+    setChange("expenseChange", selected.Expense, previous.Expense, true);
+    setChange("savingsChange", savings, previousSavings, false, "pp");
+  }
+
+  function countUp(element, target, currency, suffix) {
+    var start = Number(element.dataset.value || 0);
+    var end = Number.isFinite(target) ? target : 0;
+    var startedAt = performance.now();
+    var duration = 420;
+    function frame(now) {
+      var progress = Math.min(1, (now - startedAt) / duration);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      var value = start + (end - start) * eased;
+      element.textContent = currency ? formatCurrency(value) : value.toFixed(1) + (suffix || "");
+      if (progress < 1) window.requestAnimationFrame(frame);
+      else element.dataset.value = String(end);
+    }
+    window.requestAnimationFrame(frame);
+  }
+
+  function setChange(id, current, previous, reverse, suffix) {
+    var element = document.getElementById(id);
+    if (!Number.isFinite(current) || !Number.isFinite(previous) || previous === 0) {
+      element.textContent = "—";
+      element.className = "change-pill positive";
+      return;
+    }
+    var difference = current - previous;
+    var change = suffix === "pp" ? difference.toFixed(1) + " pp" : (Math.abs(difference / previous) * 100).toFixed(0) + "%";
+    element.textContent = (difference > 0 ? "↑ " : difference < 0 ? "↓ " : "") + change;
+    var isPositive = reverse ? difference <= 0 : difference >= 0;
+    element.className = "change-pill " + (isPositive ? "positive" : "negative");
   }
 
   function friendlyDate(dateKey) {
@@ -185,7 +265,7 @@
     }
     openConfirm("Delete transaction?", "This transaction will be permanently removed.", "Delete", function () {
       state.transactions = state.transactions.filter(function (item) { return item.id !== transaction.id; });
-      renderTransactions();
+      updateDashboard();
       showToast("Transaction deleted");
     });
   }
