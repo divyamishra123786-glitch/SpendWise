@@ -31,7 +31,7 @@
         <button class="icon-button month-arrow" id="nextMonth" aria-label="Next month"><i data-lucide="chevron-right"></i></button>
       </div>
       <div class="topbar-actions">
-        <button class="button button-primary" id="openTransaction"><i data-lucide="plus"></i><span>Add</span></button>
+        <button class="button button-primary" id="openTransaction" aria-label="Add transaction"><i data-lucide="plus"></i><span>Add</span></button>
         <button class="icon-button" id="themeToggle" aria-label="Switch color theme"><i data-lucide="moon"></i></button>
         <span class="avatar" role="img" aria-label="Profile: Divya Mishra">DM</span>
       </div>
@@ -115,19 +115,21 @@
   </div>
 
   <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
-  <aside class="transaction-drawer" id="transactionDrawer" aria-labelledby="drawerTitle" aria-hidden="true" role="dialog" aria-modal="true" inert>
+  <section class="transaction-modal" id="transactionDrawer" aria-labelledby="drawerTitle" aria-hidden="true" role="dialog" aria-modal="true" inert>
     <div class="drawer-heading"><div><p class="eyebrow">YOUR MONEY, YOUR WAY</p><h2 id="drawerTitle">Add transaction</h2></div><button class="icon-button" id="closeDrawer" aria-label="Close transaction form"><i data-lucide="x"></i></button></div>
     <form id="transactionForm" novalidate>
       <input type="hidden" id="transactionId">
+      <label class="field-label" for="amountInput">Amount</label><div class="amount-input amount-large"><span id="amountCurrency">₹</span><input id="amountInput" type="number" min="0.01" step="0.01" placeholder="0.00" required inputmode="decimal" aria-describedby="amountError"></div><p class="field-error" id="amountError"></p>
       <fieldset class="type-toggle"><legend>Transaction type</legend><label><input type="radio" name="type" value="Expense" checked><span><i data-lucide="arrow-up-right"></i> Expense</span></label><label><input type="radio" name="type" value="Income"><span><i data-lucide="arrow-down-left"></i> Income</span></label></fieldset>
-      <label class="field-label" for="amountInput">Amount</label><div class="amount-input"><span id="amountCurrency">₹</span><input id="amountInput" type="number" min="0.01" step="0.01" placeholder="0.00" required inputmode="decimal" aria-describedby="amountError"></div><p class="field-error" id="amountError"></p>
-      <label class="field-label" for="categoryInput">Category</label><select id="categoryInput" required></select>
+      <span class="field-label" id="categoryLabel">Category</span>
+      <div class="category-chips" id="categoryChips" role="group" aria-labelledby="categoryLabel"></div>
+      <select id="categoryInput" class="category-select" aria-hidden="true" tabindex="-1" hidden></select>
       <label class="field-label" for="dateInput">Date</label><input id="dateInput" type="date" required aria-describedby="dateError"><p class="field-error" id="dateError"></p>
       <label class="field-label" for="noteInput">Note <span class="optional">Optional</span></label><input id="noteInput" type="text" maxlength="80" placeholder="What was this for?">
       <div class="form-error" id="formError" role="alert"></div>
       <div class="drawer-actions"><button type="button" class="button button-quiet" id="cancelDrawer">Cancel</button><button type="submit" class="button button-primary" id="saveTransaction">Save transaction</button></div>
     </form>
-  </aside>
+  </section>
 
   <div class="modal-backdrop" id="budgetBackdrop" aria-hidden="true"></div>
   <section class="confirm-modal budget-modal" id="budgetModal" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle" aria-hidden="true" inert>

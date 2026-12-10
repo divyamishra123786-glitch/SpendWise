@@ -207,36 +207,45 @@ h1, h2 { font-family: var(--font-display); }
 .empty-state p { margin: 0; font-size: 10px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 
-.drawer-backdrop, .modal-backdrop { position: fixed; z-index: 39; inset: 0; visibility: hidden; background: rgba(5, 6, 12, .72); opacity: 0; transition: opacity .25s, visibility .25s; backdrop-filter: blur(5px); }
+.drawer-backdrop, .modal-backdrop { position: fixed; z-index: 69; inset: 0; visibility: hidden; background: rgba(5, 6, 12, .72); opacity: 0; transition: opacity .25s, visibility .25s; backdrop-filter: blur(5px); }
 .drawer-backdrop.open, .modal-backdrop.open { visibility: visible; opacity: 1; }
-.transaction-drawer { position: fixed; z-index: 40; inset: 0 0 0 auto; width: min(440px, 100%); padding: 29px 30px; overflow-y: auto; border-left: 1px solid var(--border); background: var(--card); box-shadow: -15px 0 45px #0008; transform: translateX(105%); transition: transform .28s ease; }
-.transaction-drawer.open { transform: translateX(0); }
+.transaction-modal { position: fixed; z-index: 70; top: 50%; left: 50%; width: min(540px, calc(100% - 32px)); max-height: min(90vh, 760px); padding: 26px 30px; overflow-y: auto; border: 1px solid var(--border); border-radius: 23px; background: linear-gradient(150deg, var(--card), color-mix(in srgb, var(--card) 90%, var(--teal))); box-shadow: 0 25px 90px #0009; opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-50%, -47%) scale(.96); transition: opacity .24s, visibility .24s, transform .24s; }
+.transaction-modal.open { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
 .drawer-heading { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 26px; }
 .drawer-heading h2 { margin: 0; font-size: 22px; letter-spacing: -.6px; }
 .drawer-heading .eyebrow { margin-bottom: 5px; }
 .drawer-heading .icon-button { border: 0; background: var(--card-soft); }
-.transaction-drawer form { display: grid; }
-.type-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 21px; padding: 0; border: 0; }
-.type-toggle legend { margin-bottom: 9px; color: var(--muted-strong); font-size: 11px; font-weight: 700; }
-.type-toggle label { position: relative; }
+.transaction-modal form { display: grid; }
+.type-toggle { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 17px; padding: 4px; border: 1px solid var(--border); border-radius: 13px; background: var(--card-soft); }
+.type-toggle legend { flex: 0 0 100%; margin: 0 0 4px; padding: 0 5px; color: var(--muted-strong); font-size: 11px; font-weight: 700; }
+.type-toggle label { position: relative; flex: 1; }
 .type-toggle input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.type-toggle span { display: flex; height: 43px; align-items: center; justify-content: center; gap: 8px; color: var(--muted-strong); border: 1px solid var(--border); border-radius: 10px; background: var(--card); font-size: 11px; font-weight: 700; }
+.type-toggle span { display: flex; height: 39px; align-items: center; justify-content: center; gap: 8px; color: var(--muted-strong); border: 1px solid transparent; border-radius: 9px; background: transparent; font-size: 11px; font-weight: 700; }
 .type-toggle span svg { width: 15px; height: 15px; }
 .type-toggle input:checked + span { color: var(--red); border-color: var(--red); background: var(--red-soft); }
 .type-toggle label:last-child input:checked + span { color: var(--green); border-color: var(--green); background: var(--green-soft); }
 .field-label { margin: 0 0 7px; color: var(--muted-strong); font-size: 11px; font-weight: 700; }
-.transaction-drawer form > input:not([type="hidden"]), .transaction-drawer form > select, .amount-input { width: 100%; height: 43px; margin-bottom: 18px; padding: 0 12px; color: var(--text); border: 1px solid var(--border); border-radius: 10px; outline: 0; background: var(--card-soft); font-size: 12px; }
-.transaction-drawer form > input:focus, .transaction-drawer form > select:focus, .amount-input:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(34, 211, 238, .13); }
+.transaction-modal form > input:not([type="hidden"]), .transaction-modal form > select:not(.category-select), .amount-input { width: 100%; height: 43px; margin-bottom: 15px; padding: 0 12px; color: var(--text); border: 1px solid var(--border); border-radius: 10px; outline: 0; background: var(--card-soft); font-size: 12px; }
+.transaction-modal form > input:focus, .transaction-modal form > select:focus, .amount-input:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(34, 211, 238, .13); }
 .amount-input { display: flex; align-items: center; gap: 9px; }
 .amount-input span { color: var(--muted); font-weight: 700; }
 .amount-input input { width: 100%; height: 100%; padding: 0; color: var(--text); border: 0; outline: 0; background: transparent; font: 600 16px var(--font-mono); }
+.amount-large { height: 74px; margin-bottom: 5px; }
+.amount-large span { font-size: 18px; }
+.amount-large input { font-size: 29px; letter-spacing: -1px; }
+.category-select { display: none; }
+.category-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.category-chip { display: inline-flex; min-height: 36px; align-items: center; gap: 7px; padding: 0 11px; color: var(--muted-strong); border: 1px solid var(--border); border-radius: 999px; background: var(--card-soft); font-size: 10px; font-weight: 600; transition: color .18s, border-color .18s, background .18s; }
+.category-chip svg { width: 13px; height: 13px; color: var(--muted); }
+.category-chip:hover, .category-chip.selected { color: var(--primary); border-color: var(--primary); background: var(--primary-soft); }
+.category-chip.selected svg { color: var(--primary); }
 .optional { margin-left: 3px; color: var(--muted); font-size: 9px; font-weight: 400; }
 .field-error { min-height: 0; margin: -13px 0 14px; color: var(--red); font-size: 10px; }
 .form-error { min-height: 16px; margin-top: -6px; color: var(--red); font-size: 10px; }
 .drawer-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--border); }
-.confirm-modal { position: fixed; z-index: 51; top: 50%; left: 50%; width: min(400px, calc(100% - 32px)); padding: 25px; border: 1px solid var(--border); border-radius: 17px; background: var(--card); box-shadow: 0 20px 60px #0008; opacity: 0; pointer-events: none; transform: translate(-50%, -47%) scale(.97); transition: opacity .2s, transform .2s; }
+.confirm-modal { position: fixed; z-index: 72; top: 50%; left: 50%; width: min(400px, calc(100% - 32px)); padding: 25px; border: 1px solid var(--border); border-radius: 17px; background: var(--card); box-shadow: 0 20px 60px #0008; opacity: 0; pointer-events: none; transform: translate(-50%, -47%) scale(.97); transition: opacity .2s, transform .2s; }
 .confirm-modal.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
-.budget-modal { z-index: 51; }
+.budget-modal { z-index: 72; }
 .budget-modal-icon { color: var(--primary); background: var(--primary-soft); }
 .budget-form { display: grid; margin-top: 20px; }
 .budget-form select { height: 42px; margin-bottom: 15px; padding: 0 11px; color: var(--text); border: 1px solid var(--border); border-radius: 9px; background: var(--card-soft); }

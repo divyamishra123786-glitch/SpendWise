@@ -38,6 +38,7 @@
     document.querySelectorAll('input[name="type"]').forEach(function (input) {
       input.addEventListener("change", populateCategories);
     });
+    document.getElementById("categoryChips").addEventListener("click", handleCategoryChipClick);
     document.getElementById("openTransaction").addEventListener("click", openTransactionForm);
     document.getElementById("closeDrawer").addEventListener("click", closeTransactionForm);
     document.getElementById("cancelDrawer").addEventListener("click", closeTransactionForm);
@@ -104,12 +105,44 @@
   function populateCategories() {
     var type = document.querySelector('input[name="type"]:checked').value;
     var select = document.getElementById("categoryInput");
+    var chips = document.getElementById("categoryChips");
     select.innerHTML = "";
+    chips.innerHTML = "";
     window.SpendWiseData.categories[type].forEach(function (category) {
       var option = document.createElement("option");
       option.value = category.name;
       option.textContent = category.name;
       select.appendChild(option);
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "category-chip";
+      button.dataset.category = category.name;
+      button.setAttribute("aria-pressed", "false");
+      var icon = document.createElement("i");
+      icon.setAttribute("data-lucide", category.icon);
+      var label = document.createElement("span");
+      label.textContent = category.name;
+      button.appendChild(icon);
+      button.appendChild(label);
+      chips.appendChild(button);
+    });
+    updateCategoryChips();
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  function handleCategoryChipClick(event) {
+    var button = event.target.closest("button[data-category]");
+    if (!button) return;
+    document.getElementById("categoryInput").value = button.dataset.category;
+    updateCategoryChips();
+  }
+
+  function updateCategoryChips() {
+    var selected = document.getElementById("categoryInput").value;
+    document.querySelectorAll("#categoryChips .category-chip").forEach(function (button) {
+      var isSelected = button.dataset.category === selected;
+      button.classList.toggle("selected", isSelected);
+      button.setAttribute("aria-pressed", String(isSelected));
     });
   }
 
@@ -465,6 +498,7 @@
       populateCategories();
       document.getElementById("amountInput").value = String(transaction.amount);
       document.getElementById("categoryInput").value = transaction.category;
+      updateCategoryChips();
       document.getElementById("dateInput").value = transaction.date;
       document.getElementById("noteInput").value = transaction.note;
       return;
