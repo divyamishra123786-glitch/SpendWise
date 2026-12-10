@@ -22,6 +22,7 @@
     var toast = document.createElement("div");
     toast.className = "toast";
     toast.textContent = message;
+    toast.style.animation = "toast-enter .25s ease both";
     document.getElementById("toastRegion").appendChild(toast);
     window.setTimeout(function () { toast.remove(); }, 2800);
   }

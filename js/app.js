@@ -322,6 +322,12 @@
   function countUp(element, target, currency, suffix) {
     var start = Number(element.dataset.value || 0);
     var end = Number.isFinite(target) ? target : 0;
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) {
+      element.textContent = currency ? formatCurrency(end) : end.toFixed(1) + (suffix || "");
+      element.dataset.value = String(end);
+      return;
+    }
     var startedAt = performance.now();
     var duration = 420;
     function frame(now) {
