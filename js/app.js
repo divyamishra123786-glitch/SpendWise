@@ -22,8 +22,18 @@
     document.getElementById("cancelDrawer").addEventListener("click", closeTransactionForm);
     document.getElementById("drawerBackdrop").addEventListener("click", closeTransactionForm);
     document.getElementById("transactionForm").addEventListener("submit", saveTransaction);
+    document.getElementById("transactionList").addEventListener("click", handleTransactionAction);
+    document.getElementById("cancelConfirm").addEventListener("click", closeConfirm);
+    document.getElementById("confirmBackdrop").addEventListener("click", closeConfirm);
+    document.getElementById("acceptConfirm").addEventListener("click", function () {
+      if (typeof pendingConfirmAction === "function") pendingConfirmAction();
+      closeConfirm();
+    });
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") closeTransactionForm();
+      if (event.key === "Escape") {
+        if (document.getElementById("confirmModal").classList.contains("open")) closeConfirm();
+        else closeTransactionForm();
+      }
     });
     renderTransactions();
     if (window.lucide) window.lucide.createIcons();
@@ -80,19 +90,22 @@
     dateError.textContent = validDate ? "" : "Choose a valid transaction date.";
     if (!Number.isFinite(amount) || amount <= 0 || !validDate) return;
 
-    state.transactions.push({
-      id: String(Date.now()),
+    var transaction = {
+      id: document.getElementById("transactionId").value || createId(),
       type: document.querySelector('input[name="type"]:checked').value,
       amount: amount,
       category: document.getElementById("categoryInput").value,
       date: dateInput.value,
       note: document.getElementById("noteInput").value.trim()
-    });
+    };
+    var existingIndex = state.transactions.findIndex(function (item) { return item.id === transaction.id; });
+    if (existingIndex >= 0) state.transactions[existingIndex] = transaction;
+    else state.transactions.push(transaction);
     closeTransactionForm();
     document.getElementById("transactionForm").reset();
     document.getElementById("dateInput").value = formatDateInput(new Date());
     renderTransactions();
-    showToast("Transaction added");
+    showToast(existingIndex >= 0 ? "Transaction updated" : "Transaction added");
   }
 
   function renderTransactions() {
@@ -119,7 +132,7 @@
         var note = escapeHtml(transaction.note || transaction.category);
         var dateText = new Date(transaction.date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
         var sign = transaction.type === "Income" ? "+" : "−";
-        return '<div class="transaction-row"><span class="category-icon" style="color:' + category.color + ';background:' + category.soft + '"><i data-lucide="' + category.icon + '"></i></span><span class="transaction-info"><strong>' + note + '</strong><small>' + escapeHtml(transaction.category) + ' · ' + dateText + '</small></span><span class="transaction-amount ' + (transaction.type === "Income" ? "amount-income" : "amount-expense") + '">' + sign + formatCurrency(transaction.amount) + '</span></div>';
+        return '<div class="transaction-row"><span class="category-icon" style="color:' + category.color + ';background:' + category.soft + '"><i data-lucide="' + category.icon + '"></i></span><span class="transaction-info"><strong>' + note + '</strong><small>' + escapeHtml(transaction.category) + ' · ' + dateText + '</small></span><span class="transaction-amount ' + (transaction.type === "Income" ? "amount-income" : "amount-expense") + '">' + sign + formatCurrency(transaction.amount) + '</span><span class="row-actions"><button type="button" data-action="edit" data-id="' + escapeHtml(transaction.id) + '" aria-label="Edit ' + escapeHtml(transaction.category) + ' transaction"><i data-lucide="pencil"></i></button><button type="button" data-action="delete" data-id="' + escapeHtml(transaction.id) + '" aria-label="Delete ' + escapeHtml(transaction.category) + ' transaction"><i data-lucide="trash-2"></i></button></span></div>';
       }).join("");
       return '<div class="date-group"><p class="date-group-label">' + label + '</p>' + rows + '</div>';
     }).join("");
@@ -145,6 +158,55 @@
 
   function formatCurrency(amount) {
     return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(amount);
+  }
+
+  var pendingConfirmAction = null;
+
+  function createId() {
+    return window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2);
+  }
+
+  function handleTransactionAction(event) {
+    var button = event.target.closest("button[data-action]");
+    if (!button) return;
+    var transaction = state.transactions.find(function (item) { return item.id === button.dataset.id; });
+    if (!transaction) return;
+    if (button.dataset.action === "edit") {
+      openTransactionForm();
+      document.getElementById("drawerTitle").textContent = "Edit transaction";
+      document.getElementById("transactionId").value = transaction.id;
+      document.querySelector('input[name="type"][value="' + transaction.type + '"]').checked = true;
+      populateCategories();
+      document.getElementById("amountInput").value = String(transaction.amount);
+      document.getElementById("categoryInput").value = transaction.category;
+      document.getElementById("dateInput").value = transaction.date;
+      document.getElementById("noteInput").value = transaction.note;
+      return;
+    }
+    openConfirm("Delete transaction?", "This transaction will be permanently removed.", "Delete", function () {
+      state.transactions = state.transactions.filter(function (item) { return item.id !== transaction.id; });
+      renderTransactions();
+      showToast("Transaction deleted");
+    });
+  }
+
+  function openConfirm(title, message, actionLabel, action) {
+    pendingConfirmAction = action;
+    document.getElementById("confirmTitle").textContent = title;
+    document.getElementById("confirmMessage").textContent = message;
+    document.getElementById("acceptConfirm").textContent = actionLabel;
+    document.getElementById("confirmModal").classList.add("open");
+    document.getElementById("confirmBackdrop").classList.add("open");
+    document.getElementById("confirmModal").setAttribute("aria-hidden", "false");
+    document.getElementById("confirmBackdrop").setAttribute("aria-hidden", "false");
+  }
+
+  function closeConfirm() {
+    document.getElementById("confirmModal").classList.remove("open");
+    document.getElementById("confirmBackdrop").classList.remove("open");
+    document.getElementById("confirmModal").setAttribute("aria-hidden", "true");
+    document.getElementById("confirmBackdrop").setAttribute("aria-hidden", "true");
+    pendingConfirmAction = null;
   }
 
   function showToast(message) {
