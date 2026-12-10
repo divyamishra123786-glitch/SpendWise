@@ -5,6 +5,16 @@
   var editingBudgetCategory = "";
 
   function initializeShell() {
+    var saved = window.SpendWiseStorage.load();
+    if (saved.error) state = { transactions: [], budgets: {} };
+    else if (saved.exists) state = saved.data;
+    else {
+      state = {
+        transactions: window.SpendWiseData.createSampleData(new Date()),
+        budgets: { Food: 12000, Transport: 4000, Shopping: 7000, Bills: 5000 }
+      };
+      persistState();
+    }
     document.getElementById("footerYear").textContent = String(new Date().getFullYear());
     document.getElementById("monthLabel").textContent = currentMonth.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
     document.querySelectorAll(".nav-link").forEach(function (link) {
@@ -45,6 +55,7 @@
     document.getElementById("viewAllTransactions").addEventListener("click", function () {
       document.getElementById("transactions").scrollIntoView({ behavior: "smooth", block: "start" });
     });
+    document.getElementById("clearSamples").addEventListener("click", clearSampleData);
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
         if (document.getElementById("confirmModal").classList.contains("open")) closeConfirm();
@@ -53,7 +64,20 @@
       }
     });
     updateDashboard();
+    if (saved.recovered) showToast("Some invalid saved entries were skipped.");
+    else if (saved.error) showToast("Saved data could not be read. Changes may not persist.");
     if (window.lucide) window.lucide.createIcons();
+  }
+
+  function isValidDateInput(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    var parts = value.split("-").map(Number);
+    var date = new Date(parts[0], parts[1] - 1, parts[2]);
+    return date.getFullYear() === parts[0] && date.getMonth() === parts[1] - 1 && date.getDate() === parts[2];
+  }
+
+  function persistState() {
+    return window.SpendWiseStorage.save(state);
   }
 
   function formatDateInput(date) {
@@ -103,6 +127,7 @@
     var amountError = document.getElementById("amountError");
     var dateError = document.getElementById("dateError");
     var validDate = dateInput.value && !Number.isNaN(new Date(dateInput.value + "T00:00:00").getTime());
+    validDate = Boolean(validDate && isValidDateInput(dateInput.value));
     amountError.textContent = Number.isFinite(amount) && amount > 0 ? "" : "Enter an amount greater than zero.";
     dateError.textContent = validDate ? "" : "Choose a valid transaction date.";
     if (!Number.isFinite(amount) || amount <= 0 || !validDate) return;
@@ -118,11 +143,12 @@
     var existingIndex = state.transactions.findIndex(function (item) { return item.id === transaction.id; });
     if (existingIndex >= 0) state.transactions[existingIndex] = transaction;
     else state.transactions.push(transaction);
+    var savedSuccessfully = persistState();
     closeTransactionForm();
     document.getElementById("transactionForm").reset();
     document.getElementById("dateInput").value = formatDateInput(new Date());
     updateDashboard();
-    showToast(existingIndex >= 0 ? "Transaction updated" : "Transaction added");
+    showToast(savedSuccessfully ? (existingIndex >= 0 ? "Transaction updated" : "Transaction added") : "Could not save changes to this device.");
   }
 
   function renderTransactions() {
@@ -340,9 +366,10 @@
     }
     var category = editingBudgetCategory || document.getElementById("budgetCategory").value;
     state.budgets[category] = amount;
+    var savedSuccessfully = persistState();
     closeBudgetEditor();
     updateDashboard();
-    showToast(category + " budget saved");
+    showToast(savedSuccessfully ? category + " budget saved" : "Could not save changes to this device.");
   }
 
   function handleBudgetAction(event) {
@@ -352,8 +379,9 @@
     if (button.dataset.action === "edit-budget") openBudgetEditor(category);
     else openConfirm("Remove " + category + " budget?", "This category budget will be removed.", "Remove", function () {
       delete state.budgets[category];
+      var savedSuccessfully = persistState();
       updateDashboard();
-      showToast("Budget removed");
+      showToast(savedSuccessfully ? "Budget removed" : "Could not save changes to this device.");
     });
   }
 
@@ -403,8 +431,22 @@
     }
     openConfirm("Delete transaction?", "This transaction will be permanently removed.", "Delete", function () {
       state.transactions = state.transactions.filter(function (item) { return item.id !== transaction.id; });
+      var savedSuccessfully = persistState();
       updateDashboard();
-      showToast("Transaction deleted");
+      showToast(savedSuccessfully ? "Transaction deleted" : "Could not save changes to this device.");
+    });
+  }
+
+  function clearSampleData() {
+    if (!state.transactions.some(function (transaction) { return transaction.sample === true; })) {
+      showToast("There is no sample data to clear.");
+      return;
+    }
+    openConfirm("Clear sample data?", "Only the example transactions will be removed. Your transactions and budgets will stay.", "Clear samples", function () {
+      state.transactions = state.transactions.filter(function (transaction) { return transaction.sample !== true; });
+      var savedSuccessfully = persistState();
+      updateDashboard();
+      showToast(savedSuccessfully ? "Sample transactions cleared" : "Could not save changes to this device.");
     });
   }
 
