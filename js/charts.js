@@ -3,21 +3,33 @@
   var categoryChart = null;
   var cashflowChart = null;
   var dailyChart = null;
-  var palette = ["#f29d38", "#4f8fea", "#9b6ee8", "#e46e74", "#e874a7", "#17a99b", "#5886d8", "#8993a5"];
+  var palette = ["#c6ff3d", "#22d3ee", "#8b5cf6", "#fbbf24", "#fb7185", "#34d399", "#60a5fa", "#e879f9"];
 
   function chartOptions(extra) {
     var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    return Object.assign({
+    var dark = document.body.dataset.theme === "dark";
+    var defaults = {
       responsive: true,
       maintainAspectRatio: false,
       animation: { duration: reduceMotion ? 0 : 550 },
-      plugins: { legend: { display: false }, tooltip: { padding: 10, cornerRadius: 8 } }
-    }, extra || {});
+      plugins: { legend: { display: false }, tooltip: { padding: 10, cornerRadius: 8, backgroundColor: dark ? "#191c28" : "#fffdf8", titleColor: dark ? "#f4f4f5" : "#17251b", bodyColor: dark ? "#c4c7d2" : "#4b5a4c", borderColor: dark ? "#343847" : "#d9d4c9", borderWidth: 1 } }
+    };
+    var options = Object.assign({}, defaults, extra || {});
+    options.plugins = Object.assign({}, defaults.plugins, extra && extra.plugins);
+    options.plugins.tooltip = Object.assign({}, defaults.plugins.tooltip, extra && extra.plugins && extra.plugins.tooltip);
+    return options;
   }
 
   function chartTheme() {
     var dark = document.body.dataset.theme === "dark";
-    return { text: dark ? "#a7b0c7" : "#8993a5", grid: dark ? "#293251" : "#eef0f5" };
+    return {
+      text: dark ? "#a6a8b7" : "#68756a",
+      grid: dark ? "rgba(166, 168, 183, .14)" : "rgba(20, 83, 45, .13)",
+      border: dark ? "#11131c" : "#fffdf8",
+      income: dark ? "#22d3ee" : "#0891b2",
+      expense: dark ? "#8b5cf6" : "#7c3aed",
+      line: dark ? "#22d3ee" : "#14532d"
+    };
   }
 
   function renderCategoryChart(transactions, monthDate, formatCurrency) {
@@ -33,7 +45,7 @@
     document.getElementById("donutTotal").textContent = formatCurrency(total);
     var legend = document.getElementById("categoryLegend");
     legend.innerHTML = categories.length ? categories.slice(0, 5).map(function (category, index) {
-      var color = window.SpendWiseData.getCategory("Expense", category).color || palette[index % palette.length];
+      var color = palette[index % palette.length];
       return '<div class="legend-item"><i class="legend-dot" style="background:' + color + '"></i><span>' + escapeHtml(category) + '</span><strong>' + Math.round((totals[category] / total) * 100) + '%</strong></div>';
     }).join("") : '<div class="chart-empty">No spending yet</div>';
     document.getElementById("categoryChartSummary").textContent = categories.length
@@ -45,8 +57,8 @@
     categoryChart = new window.Chart(document.getElementById("categoryChart"), {
       type: "doughnut",
       data: { labels: categories, datasets: [{ data: values, backgroundColor: categories.map(function (category, index) {
-        return window.SpendWiseData.getCategory("Expense", category).color || palette[index % palette.length];
-      }), borderWidth: 0, hoverOffset: 4 }] },
+        return palette[index % palette.length];
+      }), borderColor: chartTheme().border, borderWidth: 2, hoverOffset: 4 }] },
       options: chartOptions({ cutout: "74%", plugins: { legend: { display: false }, tooltip: { padding: 10, cornerRadius: 8, callbacks: { label: function (context) { return " " + context.label + ": " + formatCurrency(context.raw); } } } } })
     });
   }
@@ -77,8 +89,8 @@
     cashflowChart = new window.Chart(document.getElementById("cashflowChart"), {
       type: "bar",
       data: { labels: labels, datasets: [
-        { label: "Income", data: income, backgroundColor: "#16b89f", borderRadius: 5, maxBarThickness: 19 },
-        { label: "Expenses", data: expense, backgroundColor: "#7969e8", borderRadius: 5, maxBarThickness: 19 }
+        { label: "Income", data: income, backgroundColor: colors.income, borderRadius: 5, maxBarThickness: 19 },
+        { label: "Expenses", data: expense, backgroundColor: colors.expense, borderRadius: 5, maxBarThickness: 19 }
       ] },
       options: chartOptions({ scales: {
         x: { grid: { display: false }, border: { display: false }, ticks: { color: colors.text, font: { size: 9 } } },
@@ -108,7 +120,7 @@
     if (!window.Chart) return;
     dailyChart = new window.Chart(document.getElementById("dailyChart"), {
       type: "line",
-      data: { labels: labels, datasets: [{ label: "Daily expenses", data: values, borderColor: "#7465e8", backgroundColor: "rgba(116, 101, 232, .11)", borderWidth: 2, pointRadius: 2, pointHoverRadius: 4, pointBackgroundColor: "#7465e8", fill: true, tension: .36 }] },
+      data: { labels: labels, datasets: [{ label: "Daily expenses", data: values, borderColor: colors.line, backgroundColor: document.body.dataset.theme === "dark" ? "rgba(34, 211, 238, .12)" : "rgba(20, 83, 45, .1)", borderWidth: 2, pointRadius: 2, pointHoverRadius: 4, pointBackgroundColor: colors.line, fill: true, tension: .36 }] },
       options: chartOptions({ interaction: { intersect: false, mode: "index" }, scales: {
         x: { grid: { display: false }, border: { display: false }, ticks: { color: colors.text, font: { size: 9 }, maxTicksLimit: 10 } },
         y: { beginAtZero: true, border: { display: false }, grid: { color: colors.grid }, ticks: { color: colors.text, font: { size: 9 }, maxTicksLimit: 4, callback: function (value) { return formatCurrency(value); } } }
