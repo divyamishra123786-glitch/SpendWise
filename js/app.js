@@ -26,6 +26,7 @@
       link.addEventListener("click", function () {
         document.querySelectorAll(".nav-link").forEach(function (item) { item.classList.remove("active"); });
         link.classList.add("active");
+        closeMobileMenu();
       });
     });
     document.getElementById("dateInput").value = formatDateInput(new Date());
@@ -49,6 +50,8 @@
     document.getElementById("nextMonth").addEventListener("click", function () { shiftMonth(1); });
     document.getElementById("themeToggle").addEventListener("click", toggleTheme);
     document.getElementById("currencySelect").addEventListener("change", changeCurrency);
+    document.getElementById("mobileMenu").addEventListener("click", toggleMobileMenu);
+    document.getElementById("sidebarScrim").addEventListener("click", closeMobileMenu);
     document.getElementById("addBudget").addEventListener("click", function () { openBudgetEditor(""); });
     document.getElementById("manageBudgets").addEventListener("click", function () { openBudgetEditor(""); });
     document.getElementById("budgetList").addEventListener("click", handleBudgetAction);
@@ -79,6 +82,20 @@
     if (saved.recovered) showToast("Some invalid saved entries were skipped.");
     else if (saved.error) showToast("Saved data could not be read. Changes may not persist.");
     if (window.lucide) window.lucide.createIcons();
+  }
+
+  function toggleMobileMenu() {
+    var isOpen = document.getElementById("sidebar").classList.toggle("open");
+    document.getElementById("sidebarScrim").classList.toggle("open", isOpen);
+    document.getElementById("mobileMenu").setAttribute("aria-expanded", String(isOpen));
+    document.getElementById("mobileMenu").setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+  }
+
+  function closeMobileMenu() {
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("sidebarScrim").classList.remove("open");
+    document.getElementById("mobileMenu").setAttribute("aria-expanded", "false");
+    document.getElementById("mobileMenu").setAttribute("aria-label", "Open navigation");
   }
 
   function isValidDateInput(value) {

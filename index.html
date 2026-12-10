@@ -35,10 +35,11 @@
         <i data-lucide="chevron-down"></i>
       </div>
     </aside>
+    <button class="sidebar-scrim" id="sidebarScrim" aria-label="Close navigation" tabindex="-1"></button>
 
     <main class="main-content" id="dashboard">
       <header class="topbar">
-        <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Open navigation"><i data-lucide="menu"></i></button>
+        <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><i data-lucide="menu"></i></button>
         <div class="month-control" aria-label="Selected month">
           <button class="icon-button month-arrow" id="previousMonth" aria-label="Previous month"><i data-lucide="chevron-left"></i></button>
           <span id="monthLabel">This month</span>
