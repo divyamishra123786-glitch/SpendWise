@@ -46,6 +46,69 @@
     });
   }
 
+  function renderCashflowChart(transactions, monthDate, formatCurrency) {
+    var labels = [];
+    var income = [];
+    var expense = [];
+    for (var offset = 5; offset >= 0; offset -= 1) {
+      var date = new Date(monthDate.getFullYear(), monthDate.getMonth() - offset, 1);
+      var key = monthKey(date);
+      var totals = transactions.reduce(function (sum, transaction) {
+        if (transaction.date.slice(0, 7) === key) sum[transaction.type] += transaction.amount;
+        return sum;
+      }, { Income: 0, Expense: 0 });
+      labels.push(date.toLocaleDateString("en-IN", { month: "short" }));
+      income.push(totals.Income);
+      expense.push(totals.Expense);
+    }
+    document.getElementById("cashflowChartSummary").textContent = "Income: " + labels.map(function (label, index) {
+      return label + " " + formatCurrency(income[index]);
+    }).join(", ") + ". Expenses: " + labels.map(function (label, index) {
+      return label + " " + formatCurrency(expense[index]);
+    }).join(", ") + ".";
+    if (cashflowChart) cashflowChart.destroy();
+    if (!window.Chart) return;
+    cashflowChart = new window.Chart(document.getElementById("cashflowChart"), {
+      type: "bar",
+      data: { labels: labels, datasets: [
+        { label: "Income", data: income, backgroundColor: "#16b89f", borderRadius: 5, maxBarThickness: 19 },
+        { label: "Expenses", data: expense, backgroundColor: "#7969e8", borderRadius: 5, maxBarThickness: 19 }
+      ] },
+      options: chartOptions({ scales: {
+        x: { grid: { display: false }, border: { display: false }, ticks: { color: "#8993a5", font: { size: 9 } } },
+        y: { beginAtZero: true, border: { display: false, dash: [3, 4] }, grid: { color: "#eef0f5" }, ticks: { color: "#9aa2b0", font: { size: 9 }, maxTicksLimit: 5, callback: function (value) { return formatCurrency(value); } } }
+      }, plugins: { legend: { display: false }, tooltip: { padding: 10, cornerRadius: 8, callbacks: { label: function (context) { return " " + context.dataset.label + ": " + formatCurrency(context.raw); } } } } })
+    });
+  }
+
+  function renderDailyChart(transactions, monthDate, formatCurrency) {
+    var days = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0).getDate();
+    var labels = [];
+    var values = [];
+    var total = 0;
+    for (var day = 1; day <= days; day += 1) {
+      var dateKey = monthKey(monthDate) + "-" + String(day).padStart(2, "0");
+      var amount = transactions.reduce(function (sum, transaction) {
+        return transaction.type === "Expense" && transaction.date === dateKey ? sum + transaction.amount : sum;
+      }, 0);
+      labels.push(String(day));
+      values.push(amount);
+      total += amount;
+    }
+    document.getElementById("dailyTotal").textContent = formatCurrency(total) + " spent";
+    document.getElementById("dailyChartSummary").textContent = "Daily spending for " + monthDate.toLocaleDateString("en-IN", { month: "long", year: "numeric" }) + ": " + formatCurrency(total) + " total. " + values.filter(function (value) { return value > 0; }).length + " days with recorded expenses.";
+    if (dailyChart) dailyChart.destroy();
+    if (!window.Chart) return;
+    dailyChart = new window.Chart(document.getElementById("dailyChart"), {
+      type: "line",
+      data: { labels: labels, datasets: [{ label: "Daily expenses", data: values, borderColor: "#7465e8", backgroundColor: "rgba(116, 101, 232, .11)", borderWidth: 2, pointRadius: 2, pointHoverRadius: 4, pointBackgroundColor: "#7465e8", fill: true, tension: .36 }] },
+      options: chartOptions({ interaction: { intersect: false, mode: "index" }, scales: {
+        x: { grid: { display: false }, border: { display: false }, ticks: { color: "#9aa2b0", font: { size: 9 }, maxTicksLimit: 10 } },
+        y: { beginAtZero: true, border: { display: false }, grid: { color: "#eef0f5" }, ticks: { color: "#9aa2b0", font: { size: 9 }, maxTicksLimit: 4, callback: function (value) { return formatCurrency(value); } } }
+      }, plugins: { legend: { display: false }, tooltip: { padding: 10, cornerRadius: 8, callbacks: { label: function (context) { return " " + formatCurrency(context.raw); } } } } })
+    });
+  }
+
   function monthKey(date) {
     return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
   }
@@ -56,5 +119,9 @@
     });
   }
 
-  window.SpendWiseCharts = { renderCategoryChart: renderCategoryChart };
+  window.SpendWiseCharts = {
+    renderCategoryChart: renderCategoryChart,
+    renderCashflowChart: renderCashflowChart,
+    renderDailyChart: renderDailyChart
+  };
 }());

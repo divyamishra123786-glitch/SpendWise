@@ -151,6 +151,8 @@
     renderSummary();
     renderTransactions();
     window.SpendWiseCharts.renderCategoryChart(state.transactions, currentMonth, formatCurrency);
+    window.SpendWiseCharts.renderCashflowChart(state.transactions, currentMonth, formatCurrency);
+    window.SpendWiseCharts.renderDailyChart(state.transactions, currentMonth, formatCurrency);
   }
 
   function monthKey(date) {
