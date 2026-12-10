@@ -13,43 +13,28 @@
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
+    <main class="main-content" id="dashboard">
+      <header class="topbar" aria-label="Main navigation">
       <a class="brand" href="#" aria-label="SpendWise home">
         <span class="brand-mark"><i data-lucide="wallet-cards"></i></span>
         <span>Spend<span class="brand-light">Wise</span></span>
       </a>
-      <p class="nav-caption">WORKSPACE</p>
-      <nav class="primary-nav" aria-label="Main navigation">
-        <a class="nav-link active" href="#dashboard" data-view="dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+      <nav class="primary-nav" id="primaryNav" data-active="dashboard" aria-label="Main sections">
+        <a class="nav-link active" href="#dashboard" data-view="dashboard"><i data-lucide="layout-dashboard"></i><span>Overview</span></a>
         <a class="nav-link" href="#transactions" data-view="transactions"><i data-lucide="arrow-left-right"></i><span>Transactions</span></a>
         <a class="nav-link" href="#budgets" data-view="budgets"><i data-lucide="chart-no-axes-column-increasing"></i><span>Budgets</span></a>
         <a class="nav-link" href="#reports" data-view="reports"><i data-lucide="chart-pie"></i><span>Reports</span></a>
       </nav>
-      <div class="sidebar-note">
-        <span class="note-icon"><i data-lucide="sparkles"></i></span>
-        <p>Small steps add up.<br><strong>You’re doing great.</strong></p>
+      <div class="month-control" aria-label="Selected month">
+        <button class="icon-button month-arrow" id="previousMonth" aria-label="Previous month"><i data-lucide="chevron-left"></i></button>
+        <span id="monthLabel">This month</span>
+        <button class="icon-button month-arrow" id="nextMonth" aria-label="Next month"><i data-lucide="chevron-right"></i></button>
       </div>
-      <div class="sidebar-profile">
-        <span class="avatar avatar-small">DM</span>
-        <span><strong>Divya Mishra</strong><small>Personal account</small></span>
-        <i data-lucide="chevron-down"></i>
+      <div class="topbar-actions">
+        <button class="button button-primary" id="openTransaction"><i data-lucide="plus"></i><span>Add</span></button>
+        <button class="icon-button" id="themeToggle" aria-label="Switch color theme"><i data-lucide="moon"></i></button>
+        <span class="avatar" role="img" aria-label="Profile: Divya Mishra">DM</span>
       </div>
-    </aside>
-    <button class="sidebar-scrim" id="sidebarScrim" aria-label="Close navigation" tabindex="-1"></button>
-
-    <main class="main-content" id="dashboard">
-      <header class="topbar">
-        <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><i data-lucide="menu"></i></button>
-        <div class="month-control" aria-label="Selected month">
-          <button class="icon-button month-arrow" id="previousMonth" aria-label="Previous month"><i data-lucide="chevron-left"></i></button>
-          <span id="monthLabel">This month</span>
-          <button class="icon-button month-arrow" id="nextMonth" aria-label="Next month"><i data-lucide="chevron-right"></i></button>
-        </div>
-        <div class="topbar-actions">
-          <button class="button button-primary" id="openTransaction"><i data-lucide="plus"></i><span>Add transaction</span></button>
-          <button class="icon-button" id="themeToggle" aria-label="Switch color theme"><i data-lucide="moon"></i></button>
-          <span class="avatar" role="img" aria-label="Profile: Divya Mishra">DM</span>
-        </div>
       </header>
 
       <section class="page-heading">
