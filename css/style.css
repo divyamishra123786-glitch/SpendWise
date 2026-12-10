@@ -184,7 +184,7 @@ h1, h2 { font-family: var(--font-display); }
 .search-box svg { width: 14px; height: 14px; color: var(--muted); flex: 0 0 auto; }
 .search-box input { width: 100%; min-width: 0; padding: 0; color: var(--text); border: 0; outline: 0; background: transparent; font-size: 10px; }
 .transaction-list { min-height: 90px; }
-.date-group-label { margin: 16px 0 5px; color: var(--teal); font: 600 9px var(--font-mono); letter-spacing: .45px; text-transform: uppercase; }
+.date-group-label { position: sticky; top: 94px; z-index: 4; width: fit-content; max-width: 100%; margin: 16px 0 5px; padding: 5px 8px; color: var(--teal); border: 1px solid var(--border); border-radius: 8px; background: color-mix(in srgb, var(--card) 92%, transparent); font: 600 9px var(--font-mono); letter-spacing: .45px; text-transform: uppercase; backdrop-filter: blur(8px); }
 .transaction-row { display: grid; grid-template-columns: 38px minmax(80px, 1fr) auto auto; align-items: center; gap: 11px; min-height: 58px; border-bottom: 1px solid var(--border); transition: background .18s; }
 .transaction-row:hover { background: var(--card-soft); }
 .category-icon { display: grid; width: 35px; height: 35px; place-items: center; border: 1px solid var(--border); border-radius: 11px; }
@@ -285,6 +285,7 @@ h1, h2 { font-family: var(--font-display); }
   .primary-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .nav-link { min-height: 48px; flex-direction: column; gap: 3px; padding: 5px 2px; font-size: 9px; }
   .month-control { grid-column: 1 / -1 !important; grid-row: 2; justify-self: center; }
+  .date-group-label { top: 120px; }
   .topbar-actions { grid-column: 2 !important; grid-row: 1; gap: 7px; }
   .page-heading { align-items: flex-start; margin: 22px 0 17px; }
   .page-heading h1 { font-size: 23px; }
