@@ -2,7 +2,7 @@
   "use strict";
   var currentMonth = new Date();
   var state = { transactions: [], budgets: {} };
-  var settings = { theme: "light", currency: "INR" };
+  var settings = { theme: "dark", currency: "INR" };
   var currencySymbols = { INR: "₹", USD: "$", EUR: "€", GBP: "£" };
   var returnFocusElement = null;
   var editingBudgetCategory = "";
@@ -444,7 +444,7 @@
     document.getElementById("budgetCurrency").textContent = currencySymbols[settings.currency];
     document.getElementById("themeToggle").innerHTML = '<i data-lucide="' + (settings.theme === "dark" ? "sun" : "moon") + '"></i>';
     document.getElementById("themeToggle").setAttribute("aria-label", settings.theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
-    document.querySelector('meta[name="theme-color"]').content = settings.theme === "dark" ? "#0b1020" : "#f6f7fb";
+    document.querySelector('meta[name="theme-color"]').content = settings.theme === "dark" ? "#07080d" : "#f4f1ea";
     if (window.lucide) window.lucide.createIcons();
   }
 

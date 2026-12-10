@@ -73,12 +73,12 @@
       var settings = raw ? JSON.parse(raw) : {};
       if (!settings || typeof settings !== "object" || Array.isArray(settings)) settings = {};
       return {
-        theme: settings.theme === "dark" ? "dark" : "light",
+        theme: settings.theme === "light" ? "light" : "dark",
         currency: ["INR", "USD", "EUR", "GBP"].indexOf(settings.currency) >= 0 ? settings.currency : "INR"
       };
     } catch (error) {
       console.error("SpendWise could not read preferences.", error);
-      return { theme: "light", currency: "INR" };
+      return { theme: "dark", currency: "INR" };
     }
   }
 
