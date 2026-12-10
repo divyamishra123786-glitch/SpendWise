@@ -150,6 +150,7 @@
     document.getElementById("monthLabel").textContent = currentMonth.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
     renderSummary();
     renderTransactions();
+    window.SpendWiseCharts.renderCategoryChart(state.transactions, currentMonth, formatCurrency);
   }
 
   function monthKey(date) {
