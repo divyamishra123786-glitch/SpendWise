@@ -46,23 +46,29 @@
         <article class="summary-card balance-card">
           <div class="summary-top"><span>Total balance</span><span class="summary-icon"><i data-lucide="wallet"></i></span></div>
           <p class="summary-amount" id="balanceAmount">₹0</p>
-          <div class="summary-foot"><span class="change-pill positive" id="balanceChange">—</span><span>vs last month</span><span class="balance-sparkline" aria-hidden="true">⌁</span></div>
+          <div class="summary-foot"><span class="change-pill positive" id="balanceChange">—</span><span>vs last month</span></div>
+          <svg class="balance-sparkline" viewBox="0 0 360 88" role="img" aria-label="30-day balance trend">
+            <defs><linearGradient id="sparkGradient" x1="0" x2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+            <path d="M2 68 C24 60 28 72 49 58 S77 65 96 48 S125 58 146 40 S175 47 195 30 S224 39 243 24 S275 36 295 17 S326 27 358 6" fill="none" stroke="url(#sparkGradient)" stroke-width="3" stroke-linecap="round"/>
+          </svg>
         </article>
-        <article class="summary-card">
-          <div class="summary-top"><span>Monthly income</span><span class="summary-icon icon-income"><i data-lucide="arrow-down-left"></i></span></div>
-          <p class="summary-amount" id="incomeAmount">₹0</p>
-          <div class="summary-foot"><span class="change-pill positive" id="incomeChange">—</span><span>vs last month</span></div>
-        </article>
-        <article class="summary-card">
-          <div class="summary-top"><span>Monthly expenses</span><span class="summary-icon icon-expense"><i data-lucide="arrow-up-right"></i></span></div>
-          <p class="summary-amount" id="expenseAmount">₹0</p>
-          <div class="summary-foot"><span class="change-pill negative" id="expenseChange">—</span><span>vs last month</span></div>
-        </article>
-        <article class="summary-card">
-          <div class="summary-top"><span>Savings rate</span><span class="summary-icon icon-savings"><i data-lucide="trending-up"></i></span></div>
-          <p class="summary-amount" id="savingsAmount">0%</p>
-          <div class="summary-foot"><span class="change-pill positive" id="savingsChange">—</span><span>vs last month</span></div>
-        </article>
+        <div class="summary-metrics">
+          <article class="summary-card">
+            <div class="summary-top"><span>Monthly income</span><span class="summary-icon icon-income"><i data-lucide="arrow-down-left"></i></span></div>
+            <p class="summary-amount" id="incomeAmount">₹0</p>
+            <div class="summary-foot"><span class="change-pill positive" id="incomeChange">—</span><span>vs last month</span></div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-top"><span>Monthly expenses</span><span class="summary-icon icon-expense"><i data-lucide="arrow-up-right"></i></span></div>
+            <p class="summary-amount" id="expenseAmount">₹0</p>
+            <div class="summary-foot"><span class="change-pill negative" id="expenseChange">—</span><span>vs last month</span></div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-top"><span>Savings rate</span><span class="summary-icon icon-savings"><i data-lucide="trending-up"></i></span></div>
+            <p class="summary-amount" id="savingsAmount">0%</p>
+            <div class="summary-foot"><span class="change-pill positive" id="savingsChange">—</span><span>vs last month</span></div>
+          </article>
+        </div>
       </section>
 
       <section class="chart-grid" id="reports" aria-label="Spending insights">
@@ -81,6 +87,14 @@
           <div class="chart-wrap daily-wrap"><canvas id="dailyChart" role="img" aria-label="Line chart showing daily spending in the selected month"></canvas></div>
           <p class="sr-only" id="dailyChartSummary"></p>
         </article>
+        <article class="panel budget-panel" id="budgets">
+          <div class="panel-heading"><div><h2>Monthly budgets</h2><p id="budgetSubtitle">A little plan goes a long way</p></div><button class="text-button" id="manageBudgets">Manage <i data-lucide="arrow-up-right"></i></button></div>
+          <div class="budget-overview"><div><span>Overall budget</span><strong id="budgetTotal">Not set</strong></div><div class="budget-overview-right"><span id="budgetUsedLabel">Spent this month</span><strong id="budgetSpent">₹0</strong></div></div>
+          <div class="progress-track overall-track"><span id="overallProgress"></span></div>
+          <div id="budgetList" class="budget-list"></div>
+          <button class="button button-soft budget-add" id="addBudget"><i data-lucide="plus"></i> Set a category budget</button>
+          <button class="text-button reset-button" id="resetData">Reset all data</button>
+        </article>
       </section>
 
       <section class="lower-grid">
@@ -94,14 +108,6 @@
           </div>
           <div id="transactionList" class="transaction-list"></div>
           <div class="list-footer"><button class="text-button" id="clearSamples">Clear sample data</button><button class="text-button" id="exportCsv">Export CSV <i data-lucide="download"></i></button></div>
-        </article>
-        <article class="panel budget-panel" id="budgets">
-          <div class="panel-heading"><div><h2>Monthly budgets</h2><p id="budgetSubtitle">A little plan goes a long way</p></div><button class="text-button" id="manageBudgets">Manage <i data-lucide="arrow-up-right"></i></button></div>
-          <div class="budget-overview"><div><span>Overall budget</span><strong id="budgetTotal">Not set</strong></div><div class="budget-overview-right"><span id="budgetUsedLabel">Spent this month</span><strong id="budgetSpent">₹0</strong></div></div>
-          <div class="progress-track overall-track"><span id="overallProgress"></span></div>
-          <div id="budgetList" class="budget-list"></div>
-          <button class="button button-soft budget-add" id="addBudget"><i data-lucide="plus"></i> Set a category budget</button>
-          <button class="text-button reset-button" id="resetData">Reset all data</button>
         </article>
       </section>
       <footer class="app-footer"><span>Made for a little more financial peace of mind.</span><span>SpendWise <span id="footerYear"></span></span></footer>
