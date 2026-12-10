@@ -67,6 +67,34 @@
     }
   }
 
+  function loadSettings() {
+    try {
+      var raw = window.localStorage.getItem("spendwise-settings-v1");
+      var settings = raw ? JSON.parse(raw) : {};
+      if (!settings || typeof settings !== "object" || Array.isArray(settings)) settings = {};
+      return {
+        theme: settings.theme === "dark" ? "dark" : "light",
+        currency: ["INR", "USD", "EUR", "GBP"].indexOf(settings.currency) >= 0 ? settings.currency : "INR"
+      };
+    } catch (error) {
+      console.error("SpendWise could not read preferences.", error);
+      return { theme: "light", currency: "INR" };
+    }
+  }
+
+  function saveSettings(settings) {
+    try {
+      window.localStorage.setItem("spendwise-settings-v1", JSON.stringify({
+        theme: settings.theme === "dark" ? "dark" : "light",
+        currency: ["INR", "USD", "EUR", "GBP"].indexOf(settings.currency) >= 0 ? settings.currency : "INR"
+      }));
+      return true;
+    } catch (error) {
+      console.error("SpendWise could not save preferences.", error);
+      return false;
+    }
+  }
+
   function isValidTransaction(item) {
     if (!item || typeof item !== "object" || Array.isArray(item)) return false;
     if (typeof item.id !== "string" || !item.id || item.id.length > 100) return false;
@@ -84,5 +112,5 @@
     return date.getFullYear() === parts[0] && date.getMonth() === parts[1] - 1 && date.getDate() === parts[2];
   }
 
-  window.SpendWiseStorage = { load: load, save: save };
+  window.SpendWiseStorage = { load: load, save: save, loadSettings: loadSettings, saveSettings: saveSettings };
 }());

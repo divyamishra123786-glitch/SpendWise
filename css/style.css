@@ -20,6 +20,37 @@
   font-family: "DM Sans", sans-serif;
 }
 
+body[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b1020;
+  --card: #121936;
+  --card-soft: #171f40;
+  --border: #242d4c;
+  --text: #edf0fb;
+  --muted: #9aa5bd;
+  --muted-strong: #c2c9da;
+  --primary: #8b83ff;
+  --primary-soft: #24234f;
+  --green-soft: #153b31;
+  --red-soft: #43272f;
+  --shadow: 0 7px 24px rgba(0, 0, 0, .16);
+}
+body[data-theme="dark"] .sidebar-note { border-color: #343158; background: linear-gradient(135deg, #1d2143, #24214a); }
+body[data-theme="dark"] .sidebar-note strong, body[data-theme="dark"] .month-control { color: var(--text); }
+body[data-theme="dark"] .note-icon { background: #2b2b55; }
+body[data-theme="dark"] .change-pill.positive { color: #86ddb0; background: #153b31; }
+body[data-theme="dark"] .change-pill.negative { color: #ffa8a1; background: #43272f; }
+body[data-theme="dark"] .panel-badge { color: #ffaaa3; background: #43272f; }
+body[data-theme="dark"] .transaction-row { border-color: #202946; }
+body[data-theme="dark"] .transaction-row:hover { background: var(--card-soft); }
+body[data-theme="dark"] .progress-track { background: #282f4d; }
+body[data-theme="dark"] .budget-add { background: #24234f; }
+body[data-theme="dark"] .type-toggle input:checked + span { background: #43272f; }
+body[data-theme="dark"] .type-toggle label:last-child input:checked + span { background: #153b31; }
+body[data-theme="dark"] .legend-item strong { color: var(--text); }
+body[data-theme="dark"] .confirm-modal { box-shadow: 0 20px 60px #0008; }
+body[data-theme="dark"] .drawer-heading .icon-button { background: #1c2544; }
+
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; background: var(--page); color: var(--text); font-size: 14px; }
 button, input, select { font: inherit; }

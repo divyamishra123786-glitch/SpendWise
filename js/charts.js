@@ -15,6 +15,11 @@
     }, extra || {});
   }
 
+  function chartTheme() {
+    var dark = document.body.dataset.theme === "dark";
+    return { text: dark ? "#a7b0c7" : "#8993a5", grid: dark ? "#293251" : "#eef0f5" };
+  }
+
   function renderCategoryChart(transactions, monthDate, formatCurrency) {
     var totals = {};
     transactions.forEach(function (transaction) {
@@ -47,6 +52,7 @@
   }
 
   function renderCashflowChart(transactions, monthDate, formatCurrency) {
+    var colors = chartTheme();
     var labels = [];
     var income = [];
     var expense = [];
@@ -75,13 +81,14 @@
         { label: "Expenses", data: expense, backgroundColor: "#7969e8", borderRadius: 5, maxBarThickness: 19 }
       ] },
       options: chartOptions({ scales: {
-        x: { grid: { display: false }, border: { display: false }, ticks: { color: "#8993a5", font: { size: 9 } } },
-        y: { beginAtZero: true, border: { display: false, dash: [3, 4] }, grid: { color: "#eef0f5" }, ticks: { color: "#9aa2b0", font: { size: 9 }, maxTicksLimit: 5, callback: function (value) { return formatCurrency(value); } } }
+        x: { grid: { display: false }, border: { display: false }, ticks: { color: colors.text, font: { size: 9 } } },
+        y: { beginAtZero: true, border: { display: false, dash: [3, 4] }, grid: { color: colors.grid }, ticks: { color: colors.text, font: { size: 9 }, maxTicksLimit: 5, callback: function (value) { return formatCurrency(value); } } }
       }, plugins: { legend: { display: false }, tooltip: { padding: 10, cornerRadius: 8, callbacks: { label: function (context) { return " " + context.dataset.label + ": " + formatCurrency(context.raw); } } } } })
     });
   }
 
   function renderDailyChart(transactions, monthDate, formatCurrency) {
+    var colors = chartTheme();
     var days = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0).getDate();
     var labels = [];
     var values = [];
@@ -103,8 +110,8 @@
       type: "line",
       data: { labels: labels, datasets: [{ label: "Daily expenses", data: values, borderColor: "#7465e8", backgroundColor: "rgba(116, 101, 232, .11)", borderWidth: 2, pointRadius: 2, pointHoverRadius: 4, pointBackgroundColor: "#7465e8", fill: true, tension: .36 }] },
       options: chartOptions({ interaction: { intersect: false, mode: "index" }, scales: {
-        x: { grid: { display: false }, border: { display: false }, ticks: { color: "#9aa2b0", font: { size: 9 }, maxTicksLimit: 10 } },
-        y: { beginAtZero: true, border: { display: false }, grid: { color: "#eef0f5" }, ticks: { color: "#9aa2b0", font: { size: 9 }, maxTicksLimit: 4, callback: function (value) { return formatCurrency(value); } } }
+        x: { grid: { display: false }, border: { display: false }, ticks: { color: colors.text, font: { size: 9 }, maxTicksLimit: 10 } },
+        y: { beginAtZero: true, border: { display: false }, grid: { color: colors.grid }, ticks: { color: colors.text, font: { size: 9 }, maxTicksLimit: 4, callback: function (value) { return formatCurrency(value); } } }
       }, plugins: { legend: { display: false }, tooltip: { padding: 10, cornerRadius: 8, callbacks: { label: function (context) { return " " + formatCurrency(context.raw); } } } } })
     });
   }

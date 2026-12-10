@@ -2,6 +2,8 @@
   "use strict";
   var currentMonth = new Date();
   var state = { transactions: [], budgets: {} };
+  var settings = { theme: "light", currency: "INR" };
+  var currencySymbols = { INR: "₹", USD: "$", EUR: "€", GBP: "£" };
   var editingBudgetCategory = "";
 
   function initializeShell() {
@@ -15,6 +17,8 @@
       };
       persistState();
     }
+    settings = window.SpendWiseStorage.loadSettings();
+    applyPreferences();
     document.getElementById("footerYear").textContent = String(new Date().getFullYear());
     document.getElementById("monthLabel").textContent = currentMonth.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
     document.querySelectorAll(".nav-link").forEach(function (link) {
@@ -42,6 +46,8 @@
     });
     document.getElementById("previousMonth").addEventListener("click", function () { shiftMonth(-1); });
     document.getElementById("nextMonth").addEventListener("click", function () { shiftMonth(1); });
+    document.getElementById("themeToggle").addEventListener("click", toggleTheme);
+    document.getElementById("currencySelect").addEventListener("change", changeCurrency);
     document.getElementById("addBudget").addEventListener("click", function () { openBudgetEditor(""); });
     document.getElementById("manageBudgets").addEventListener("click", function () { openBudgetEditor(""); });
     document.getElementById("budgetList").addEventListener("click", handleBudgetAction);
@@ -405,7 +411,32 @@
   }
 
   function formatCurrency(amount) {
-    return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(amount);
+    return new Intl.NumberFormat("en-IN", { style: "currency", currency: settings.currency, maximumFractionDigits: 2 }).format(amount);
+  }
+
+  function applyPreferences() {
+    document.body.dataset.theme = settings.theme;
+    document.getElementById("currencySelect").value = settings.currency;
+    document.getElementById("amountCurrency").textContent = currencySymbols[settings.currency];
+    document.getElementById("budgetCurrency").textContent = currencySymbols[settings.currency];
+    document.getElementById("themeToggle").innerHTML = '<i data-lucide="' + (settings.theme === "dark" ? "sun" : "moon") + '"></i>';
+    document.getElementById("themeToggle").setAttribute("aria-label", settings.theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+    document.querySelector('meta[name="theme-color"]').content = settings.theme === "dark" ? "#0b1020" : "#f6f7fb";
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  function toggleTheme() {
+    settings.theme = settings.theme === "dark" ? "light" : "dark";
+    applyPreferences();
+    updateDashboard();
+    showToast(window.SpendWiseStorage.saveSettings(settings) ? "Theme preference saved" : "Could not save your preference.");
+  }
+
+  function changeCurrency(event) {
+    settings.currency = event.target.value;
+    applyPreferences();
+    updateDashboard();
+    showToast(window.SpendWiseStorage.saveSettings(settings) ? "Currency updated" : "Could not save your preference.");
   }
 
   var pendingConfirmAction = null;
